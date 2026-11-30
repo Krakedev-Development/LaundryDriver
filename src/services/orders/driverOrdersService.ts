@@ -365,8 +365,29 @@ export function mapBackendOrderToDomain(
           },
         ];
 
-  const assignedFacility =
-    facilities.find((f) => f.id === raw.facilityId)?.name || "Sede asignada";
+  let assignedFacility = "Sede Central Guayaquil";
+  if (
+    "facilityName" in raw &&
+    typeof raw.facilityName === "string" &&
+    raw.facilityName.trim() &&
+    raw.facilityName !== "Sede asignada"
+  ) {
+    assignedFacility = raw.facilityName.trim();
+  } else if (
+    "facility" in raw &&
+    raw.facility &&
+    typeof raw.facility === "object" &&
+    "name" in raw.facility &&
+    typeof raw.facility.name === "string" &&
+    raw.facility.name.trim()
+  ) {
+    assignedFacility = raw.facility.name.trim();
+  } else {
+    const seeded = facilities.find((f) => f.id === raw.facilityId)?.name;
+    if (seeded) {
+      assignedFacility = seeded;
+    }
+  }
 
   return {
     id: raw.id,

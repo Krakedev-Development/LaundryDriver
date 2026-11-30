@@ -41,6 +41,15 @@ export function DriverPickupConfirmScreen({
     form.pickedUpConfirmed ||
     ["PICKED_UP", "HEADING_TO_FACILITY"].includes(order.status);
 
+  const targetFacility =
+    (order.facilityName &&
+      order.facilityName !== "Sede asignada" &&
+      order.facilityName.trim()) ||
+    (state.driver.facilityName &&
+      state.driver.facilityName !== "Sede asignada" &&
+      state.driver.facilityName.trim()) ||
+    "Sede Central Guayaquil";
+
   return (
     <Page
       footer={
@@ -119,7 +128,7 @@ export function DriverPickupConfirmScreen({
             />
           </View>
           <Title style={styles.custodySuccessTitle}>
-            Prendas recibidas en Guayaquil
+            Prendas recibidas con éxito
           </Title>
           <Body muted style={styles.custodySuccessText}>
             La recolección fue registrada y verificada exitosamente. Continúa tu
@@ -128,7 +137,7 @@ export function DriverPickupConfirmScreen({
           <View style={styles.facilityInfoBox}>
             <Icon name="business-outline" size={16} color={contentColors.primary} />
             <Text style={styles.facilityInfoText}>
-              Destino: {order.facilityName || "Planta Kennedy Norte"}
+              Destino: {targetFacility}
             </Text>
           </View>
           {form.feedback}
