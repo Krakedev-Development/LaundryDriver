@@ -30,7 +30,7 @@ import {
   useLiveLocation,
 } from "../../features/driver/model/LiveLocationContext";
 import { tactile } from "../../design-system/interaction";
-import { DriverStatusControl } from "../../features/driver/ui/DriverStatusControl";
+import { DriverAvailabilityControl } from "../../features/driver/ui/DriverAvailabilityControl";
 
 export function DriverProfileScreen() {
   const { state, execute } = useApp();
@@ -89,7 +89,7 @@ export function DriverProfileScreen() {
       />
 
       <ProfileSection title="Estado operativo en campo">
-        <DriverStatusControl />
+        <DriverAvailabilityControl embedded />
         {feedback && (
           <View style={styles.feedbackContainer}>
             <Icon

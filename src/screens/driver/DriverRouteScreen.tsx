@@ -8,7 +8,8 @@ import { visibleOrders } from "../../domain/repository";
 import { deliveryStatuses, pickupStatuses } from "../../domain/models";
 import { useLaundryNavigation } from "../../navigation/useLaundryNavigation";
 import { routeStyles } from "../../components/DriverRoutePresentation";
-import { RouteAvailability } from "../../features/driver/ui/RouteAvailability";
+import { RouteDayCard } from "../../features/driver/ui/RouteDayCard";
+import { DriverAvailabilityControl } from "../../features/driver/ui/DriverAvailabilityControl";
 import { LocationNotice } from "../../features/driver/ui/LocationNotice";
 import { NextServiceCard } from "../../features/driver/ui/NextServiceCard";
 import {
@@ -63,6 +64,8 @@ export function DriverRouteScreen() {
 
   return (
     <Page>
+      {/* Disponibilidad justo bajo el encabezado, separada de la ruta. */}
+      <DriverAvailabilityControl />
       <LocationNotice />
       {/* Solo en desarrollo: ayuda a probar en emuladores cuyo GPS está fuera de Ecuador. */}
       {DEMO_LOCATION_ENABLED && outsideEcuador ? (
@@ -90,7 +93,7 @@ export function DriverRouteScreen() {
           />
         </View>
       ) : null}
-      <RouteAvailability orders={orders} />
+      <RouteDayCard orders={orders} />
       <View style={styles.sectionHeaderRow}>
         <Title style={routeStyles.section}>Siguiente servicio</Title>
         <Pressable
