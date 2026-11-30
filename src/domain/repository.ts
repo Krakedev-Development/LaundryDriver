@@ -2,6 +2,7 @@ import { authenticateSession } from "@laundry/mobile-auth";
 import { facilities } from "./catalog";
 import {
   type AppState,
+  type Driver,
   type OperationalStatus,
   type Order,
   type OrderStatus,
@@ -196,6 +197,17 @@ export class LaundryRepository extends PlantOperations {
     if (this.state.session?.role !== "DRIVER")
       throw Error("Se requiere sesión de chofer.");
     this.state.driver.operationalStatus = status;
+  }
+
+  /** Estado que calculó el servidor: es la fuente de verdad para la tarjeta de disponibilidad. */
+  syncDriverStatusFromServer(
+    status: OperationalStatus,
+    reason: Driver["statusReason"] = null,
+    changedAt: string | null = null,
+  ): void {
+    this.state.driver.operationalStatus = status;
+    this.state.driver.statusReason = reason;
+    this.state.driver.statusChangedAt = changedAt;
   }
 
   setDriverLocation(latitude: number, longitude: number): void {

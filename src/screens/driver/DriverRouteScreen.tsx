@@ -8,27 +8,17 @@ import { visibleOrders } from "../../domain/repository";
 import { deliveryStatuses, pickupStatuses } from "../../domain/models";
 import { useLaundryNavigation } from "../../navigation/useLaundryNavigation";
 import { routeStyles } from "../../components/DriverRoutePresentation";
-import { RouteAvailability } from "../../features/driver/ui/RouteAvailability";
+import { RouteDayCard } from "../../features/driver/ui/RouteDayCard";
+import { DriverAvailabilityControl } from "../../features/driver/ui/DriverAvailabilityControl";
 import { LocationNotice } from "../../features/driver/ui/LocationNotice";
 import { NextServiceCard } from "../../features/driver/ui/NextServiceCard";
-import {
-  DEMO_LOCATION_ENABLED,
-  isOutsideEcuador,
-  useLiveLocation,
-} from "../../features/driver/model/LiveLocationContext";
 import { driverOrdersService } from "../../services/orders/driverOrdersService";
 import { tactile } from "../../design-system/interaction";
 
 export function DriverRouteScreen() {
   const navigation = useLaundryNavigation();
   const { state, execute } = useApp();
-  const { reportGuayaquilDemo } = useLiveLocation();
   const [syncing, setSyncing] = useState(false);
-  const [reportingDemo, setReportingDemo] = useState(false);
-  const outsideEcuador = isOutsideEcuador(
-    state.driver.currentLat,
-    state.driver.currentLng,
-  );
 
   const fetchAssignedRoute = useCallback(async () => {
     try {
@@ -63,34 +53,10 @@ export function DriverRouteScreen() {
 
   return (
     <Page>
+      {/* Disponibilidad justo bajo el encabezado, separada de la ruta. */}
+      <DriverAvailabilityControl />
       <LocationNotice />
-      {/* Solo en desarrollo: ayuda a probar en emuladores cuyo GPS está fuera de Ecuador. */}
-      {DEMO_LOCATION_ENABLED && outsideEcuador ? (
-        <View style={styles.emulatorBanner}>
-          <View style={styles.emulatorHeader}>
-            <Icon name="locate-outline" size={16} color="#92400E" />
-            <Text style={styles.emulatorText}>
-              GPS detectado fuera de Ecuador (
-              {state.driver.currentLat.toFixed(2)},{" "}
-              {state.driver.currentLng.toFixed(2)}).
-            </Text>
-          </View>
-          <Button
-            label="Reportar ubicación en Guayaquil (Demo)"
-            icon="locate-outline"
-            secondary
-            busy={reportingDemo}
-            haptic="medium"
-            onPress={() => {
-              setReportingDemo(true);
-              void reportGuayaquilDemo()
-                .catch(() => {})
-                .finally(() => setReportingDemo(false));
-            }}
-          />
-        </View>
-      ) : null}
-      <RouteAvailability orders={orders} />
+      <RouteDayCard orders={orders} />
       <View style={styles.sectionHeaderRow}>
         <Title style={routeStyles.section}>Siguiente servicio</Title>
         <Pressable
@@ -273,25 +239,5 @@ const styles = StyleSheet.create({
   timelineContent: {
     flex: 1,
     paddingBottom: 16,
-  },
-  emulatorBanner: {
-    padding: 12,
-    borderRadius: 12,
-    backgroundColor: "#FFFBEB",
-    borderWidth: 1,
-    borderColor: "#FCD34D",
-    gap: 8,
-  },
-  emulatorHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-  },
-  emulatorText: {
-    flex: 1,
-    fontSize: 12,
-    lineHeight: 16,
-    fontWeight: "600",
-    color: "#92400E",
   },
 });

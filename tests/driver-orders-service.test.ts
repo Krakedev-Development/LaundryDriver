@@ -386,15 +386,27 @@ test("driverOrdersService reports live location and status to PATCH /drivers/me/
         );
       }
 
+      if (url.endsWith("/drivers/me/status") && method === "PUT") {
+        return new Response(
+          JSON.stringify({
+            id: "drv-record-1",
+            status: (body as { status: string }).status,
+            statusReason: null,
+            statusChangedAt: "2026-11-11T19:31:00.000Z",
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+
       return new Response(JSON.stringify({ message: "Not Found" }), {
         status: 404,
       });
     };
 
+    // La ubicación ya no lleva el estado: lo calcula el servidor.
     const telemetry = await driverOrdersService.updateLocation({
       latitude: -2.1894,
       longitude: -79.8891,
-      status: "ON_SERVICE",
     });
 
     assert.equal(requests.length, 1);
@@ -403,11 +415,17 @@ test("driverOrdersService reports live location and status to PATCH /drivers/me/
     assert.deepEqual(requests[0].body, {
       latitude: -2.1894,
       longitude: -79.8891,
-      status: "ON_SERVICE",
     });
-    assert.equal(telemetry.status, "ON_SERVICE");
+    assert.equal(telemetry.status, "AVAILABLE");
     assert.equal(telemetry.latitude, -2.1894);
     assert.equal(telemetry.longitude, -79.8891);
+
+    // Conectarse o desconectarse va por su propio endpoint.
+    const offline = await driverOrdersService.setMyStatus("OFFLINE");
+    assert.equal(requests[1].method, "PUT");
+    assert.ok(requests[1].url.endsWith("/drivers/me/status"));
+    assert.deepEqual(requests[1].body, { status: "OFFLINE" });
+    assert.equal(offline.status, "OFFLINE");
   } finally {
     globalThis.fetch = originalFetch;
     await clearAuthSession();
