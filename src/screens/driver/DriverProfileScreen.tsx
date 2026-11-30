@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { Page } from "../../components/Page";
 import {
   ProfileDetail,
@@ -11,7 +10,6 @@ import {
 import {
   Badge,
   Body,
-  Button,
   Icon,
   Title,
   contentColors,
@@ -23,22 +21,11 @@ import {
   operationalLabels,
   pickupStatuses,
 } from "../../domain/models";
-import {
-  DEMO_LOCATION_ENABLED,
-  GUAYAQUIL_DEMO_COORDS,
-  isOutsideEcuador,
-  useLiveLocation,
-} from "../../features/driver/model/LiveLocationContext";
-import { tactile } from "../../design-system/interaction";
 import { DriverAvailabilityControl } from "../../features/driver/ui/DriverAvailabilityControl";
 
 export function DriverProfileScreen() {
   const { state, execute } = useApp();
-  const { reportGuayaquilDemo } = useLiveLocation();
   const d = state.driver;
-  const [updating, setUpdating] = useState(false);
-  const [feedback, setFeedback] = useState<string | null>(null);
-  const outsideEcuador = isOutsideEcuador(d.currentLat, d.currentLng);
 
   const activeRouteCount = visibleOrders(state).filter(
     (order) =>
@@ -46,37 +33,12 @@ export function DriverProfileScreen() {
       deliveryStatuses.includes(order.status),
   ).length;
 
-  const handleReportGuayaquilDemo = async () => {
-    if (updating) return;
-    tactile("medium");
-    setUpdating(true);
-    setFeedback(null);
-    try {
-      await reportGuayaquilDemo();
-      setFeedback(
-        `Ubicación de prueba reportada en Guayaquil (${GUAYAQUIL_DEMO_COORDS.latitude}, ${GUAYAQUIL_DEMO_COORDS.longitude})`,
-      );
-    } catch (error) {
-      // Si el servidor no la registró no se fija nada en el teléfono: no habría ubicación real.
-      setFeedback(
-        error instanceof Error
-          ? `No se pudo reportar la ubicación de prueba: ${error.message}`
-          : "No se pudo reportar la ubicación de prueba.",
-      );
-    } finally {
-      setUpdating(false);
-    }
-  };
-
   return (
     <Page>
       <ProfileHero title={d.name} email={d.email}>
         <View style={styles.heroBadgeRow}>
           <Icon name="car-outline" size={18} />
           <Badge>{operationalLabels[d.operationalStatus]}</Badge>
-          <View style={styles.plateChip}>
-            <Text style={styles.plateChipText}>{d.vehiclePlate}</Text>
-          </View>
         </View>
       </ProfileHero>
 
@@ -90,34 +52,6 @@ export function DriverProfileScreen() {
 
       <ProfileSection title="Estado operativo en campo">
         <DriverAvailabilityControl embedded />
-        {feedback && (
-          <View style={styles.feedbackContainer}>
-            <Icon
-              name="information-circle-outline"
-              size={14}
-              color={contentColors.primary}
-            />
-            <Text style={styles.feedbackText}>{feedback}</Text>
-          </View>
-        )}
-        {/* Herramienta de prueba para emuladores: no existe en la app de los choferes. */}
-        {DEMO_LOCATION_ENABLED ? (
-          <View style={styles.demoLocationBox}>
-            <Text style={styles.demoLocationMeta}>
-              {outsideEcuador
-                ? `GPS actual fuera de Ecuador (${d.currentLat.toFixed(4)}, ${d.currentLng.toFixed(4)}). Usa coordenadas de Guayaquil para pruebas en emulador.`
-                : `Última ubicación en el teléfono: (${d.currentLat.toFixed(4)}, ${d.currentLng.toFixed(4)})`}
-            </Text>
-            <Button
-              label="Reportar ubicación en Guayaquil (Demo)"
-              icon="locate-outline"
-              secondary
-              busy={updating}
-              haptic="medium"
-              onPress={() => void handleReportGuayaquilDemo()}
-            />
-          </View>
-        ) : null}
       </ProfileSection>
 
       <ProfileSection title="Vehículo asignado">
@@ -167,21 +101,6 @@ const styles = StyleSheet.create({
     gap: 8,
     marginTop: 2,
   },
-  plateChip: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 8,
-    backgroundColor: "#0F172A",
-    borderWidth: 1,
-    borderColor: "#334155",
-  },
-  plateChipText: {
-    fontSize: 12,
-    lineHeight: 16,
-    fontWeight: "800",
-    color: "#F8FAFC",
-    letterSpacing: 0.8,
-  },
   statusGrid: {
     gap: 8,
   },
@@ -230,32 +149,6 @@ const styles = StyleSheet.create({
     lineHeight: 14,
     fontWeight: "800",
     letterSpacing: 0.5,
-  },
-  feedbackContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    marginTop: 8,
-    paddingHorizontal: 8,
-  },
-  feedbackText: {
-    fontSize: 12,
-    lineHeight: 16,
-    color: contentColors.primary,
-    fontWeight: "600",
-  },
-  demoLocationBox: {
-    marginTop: 10,
-    paddingTop: 10,
-    borderTopWidth: 1,
-    borderTopColor: "#E2E8F0",
-    gap: 8,
-  },
-  demoLocationMeta: {
-    fontSize: 12,
-    lineHeight: 17,
-    color: "#64748B",
-    fontWeight: "500",
   },
   summaryBox: {
     flexDirection: "row",
