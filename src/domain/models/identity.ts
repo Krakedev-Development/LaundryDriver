@@ -30,6 +30,9 @@ export interface Driver {
   email: string;
   phone: string;
   operationalStatus: OperationalStatus;
+  /** Motivo de un estado puesto por el servidor (pausa por conexión o sede fuera de horario). */
+  statusReason?: "CONNECTION_LOST" | "OUT_OF_HOURS" | null;
+  statusChangedAt?: string | null;
   vehicleModel: string;
   vehicleColor: string;
   vehiclePlate: string;

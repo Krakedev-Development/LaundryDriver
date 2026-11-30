@@ -1,80 +1,16 @@
-import { ListItem } from "../../../components/presentation";
-import { BottomSheet } from "../../../components/overlay/OverlayPortal";
-import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import {
-  Body,
-  Card,
-  Choice,
-  Icon,
-  Title,
-  type IconName,
-} from "../../../components/ui";
+import { StyleSheet, Text, View } from "react-native";
+import { Body, Card, Icon, Title } from "../../../components/ui";
 import { useApp } from "../../../store/AppProvider";
-import {
-  operationalLabels,
-  type OperationalStatus,
-  type Order,
-} from "../../../domain/models";
+import { operationalLabels, type Order } from "../../../domain/models";
 import { routeStyles } from "../../../components/DriverRoutePresentation";
-import { tactile } from "../../../design-system/interaction";
-import { useLiveLocation } from "../model/LiveLocationContext";
+import { DriverStatusControl, driverStatusTheme } from "./DriverStatusControl";
 
-const statusTheme: Record<
-  OperationalStatus,
-  {
-    bg: string;
-    border: string;
-    ink: string;
-    dot: string;
-    icon: IconName;
-  }
-> = {
-  AVAILABLE: {
-    bg: "#ECFDF5",
-    border: "#6EE7B7",
-    ink: "#065F46",
-    dot: "#10B981",
-    icon: "checkmark-circle",
-  },
-  ON_SERVICE: {
-    bg: "#EFF6FF",
-    border: "#93C5FD",
-    ink: "#1E40AF",
-    dot: "#2563EB",
-    icon: "navigate-circle",
-  },
-  BREAK: {
-    bg: "#FFFBEB",
-    border: "#FCD34D",
-    ink: "#92400E",
-    dot: "#F59E0B",
-    icon: "pause-circle",
-  },
-  OFFLINE: {
-    bg: "#F1F5F9",
-    border: "#CBD5E1",
-    ink: "#475569",
-    dot: "#64748B",
-    icon: "power",
-  },
-};
-
-const quickStatuses: OperationalStatus[] = ["AVAILABLE", "ON_SERVICE", "BREAK"];
+const statusTheme = driverStatusTheme;
 
 export function RouteAvailability({ orders }: { orders: Order[] }) {
-  const { state, execute } = useApp();
-  const { sendStatus } = useLiveLocation();
+  const { state } = useApp();
   const driver = state.driver;
-  const [statusPanel, setStatusPanel] = useState(false);
   const currentMeta = statusTheme[driver.operationalStatus];
-
-  const handleSelectStatus = (status: OperationalStatus) => {
-    tactile("medium");
-    execute((r) => r.setDriverOperationalStatus(status));
-    // Con la ubicación real si la hay; sin GPS se envía solo el estado.
-    void sendStatus(status).catch(() => {});
-  };
 
   return (
     <Card
@@ -122,80 +58,8 @@ export function RouteAvailability({ orders }: { orders: Order[] }) {
         </View>
       </View>
 
-      {/* Direct Tactical Availability Switcher */}
-      <View style={styles.switcherTrack}>
-        {quickStatuses.map((status) => {
-          const active = driver.operationalStatus === status;
-          const meta = statusTheme[status];
-          return (
-            <Pressable
-              key={status}
-              accessibilityRole="button"
-              accessibilityLabel={`Estado ${operationalLabels[status]}`}
-              accessibilityState={{ selected: active }}
-              onPress={() => handleSelectStatus(status)}
-              style={({ pressed }) => [
-                styles.segmentBtn,
-                active && {
-                  backgroundColor: meta.bg,
-                  borderColor: meta.border,
-                },
-                {
-                  opacity: pressed ? 0.85 : 1,
-                  transform: [{ scale: pressed ? 0.96 : 1 }],
-                },
-              ]}
-            >
-              <View
-                style={[
-                  styles.segmentDot,
-                  { backgroundColor: active ? meta.dot : "#CBD5E1" },
-                ]}
-              />
-              <Text
-                numberOfLines={1}
-                style={[
-                  styles.segmentText,
-                  active && { color: meta.ink, fontWeight: "800" },
-                ]}
-              >
-                {operationalLabels[status]}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
-
-      <ListItem
-        title="Cambiar disponibilidad"
-        subtitle={operationalLabels[driver.operationalStatus]}
-        icon="options-outline"
-        onPress={() => setStatusPanel(true)}
-      />
-      <BottomSheet
-        title="Disponibilidad"
-        visible={statusPanel}
-        onClose={() => setStatusPanel(false)}
-      >
-        {(Object.keys(operationalLabels) as OperationalStatus[]).map(
-          (status) => (
-            <Choice
-              key={status}
-              style={[
-                routeStyles.choice,
-                driver.operationalStatus === status &&
-                  routeStyles.selectedChoice,
-              ]}
-              label={operationalLabels[status]}
-              selected={driver.operationalStatus === status}
-              onPress={() => {
-                handleSelectStatus(status);
-                setStatusPanel(false);
-              }}
-            />
-          ),
-        )}
-      </BottomSheet>
+      {/* El chofer solo se conecta o desconecta; el resto lo calcula el servidor. */}
+      <DriverStatusControl />
     </Card>
   );
 }
@@ -226,37 +90,5 @@ const styles = StyleSheet.create({
     fontSize: 11,
     lineHeight: 15,
     fontWeight: "800",
-  },
-  switcherTrack: {
-    flexDirection: "row",
-    gap: 6,
-    padding: 4,
-    borderRadius: 12,
-    backgroundColor: "#F8FAFC",
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-  },
-  segmentBtn: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 5,
-    minHeight: 38,
-    paddingHorizontal: 6,
-    borderRadius: 9,
-    borderWidth: 1,
-    borderColor: "transparent",
-  },
-  segmentDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-  },
-  segmentText: {
-    fontSize: 11,
-    lineHeight: 15,
-    fontWeight: "600",
-    color: "#64748B",
   },
 });

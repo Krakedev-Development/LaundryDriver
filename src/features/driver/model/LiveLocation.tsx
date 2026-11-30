@@ -1,7 +1,6 @@
 import * as Location from "expo-location";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AppState as Lifecycle, Linking } from "react-native";
-import type { OperationalStatus } from "../../../domain/models";
 import { driverOrdersService } from "../../../services/orders/driverOrdersService";
 import { driverSocketService } from "../../../services/realtime/driverSocketService";
 import { useApp } from "../../../store/AppProvider";
@@ -26,6 +25,7 @@ import {
 } from "./backgroundLocation";
 import { backgroundProfileFor } from "./backgroundLocationPolicy";
 import { useOrderStatusSync } from "./orderStatusSync";
+import { applyDriverProfileStatus, useDriverStatusSync } from "./driverStatusSync";
 
 // Ubicación real del chofer: filtrada por precisión y velocidad plausible (estilo AnubisRide),
 // enviada en tiempo real por WebSocket y con respaldo REST automático si el socket cae.
@@ -59,6 +59,8 @@ export function LiveLocationProvider({
   // Comparte la conexión del socket: los pedidos cancelados, liberados o reprogramados se
   // actualizan en la lista del chofer al momento.
   useOrderStatusSync(enabled);
+  // El estado (En servicio, En pausa, fuera de horario) lo calcula el servidor.
+  useDriverStatusSync(enabled);
   const fix = useRef<Fix | null>(null);
   const lastSentFix = useRef<Fix | null>(null);
   const lastSentAt = useRef(0);
@@ -83,28 +85,20 @@ export function LiveLocationProvider({
   const executeRef = useRef(execute);
   executeRef.current = execute;
 
-  const send = useCallback(async (override?: OperationalStatus) => {
+  const send = useCallback(async () => {
     const current = fix.current;
-    const opStatus = override ?? operational.current;
-    if (!current) {
-      if (override) {
-        await driverOrdersService.updateLocation({ status: opStatus });
-      }
-      return;
-    }
+    if (!current) return;
 
     lastSentAt.current = Date.now();
     lastSentFix.current = current;
 
-    const sentViaWs =
-      !override &&
-      driverSocketService.updateLocation({
-        lat: current.latitude,
-        lng: current.longitude,
-        heading: current.heading,
-        speed: current.speed,
-        orderId: activeOrderIdRef.current ?? undefined,
-      });
+    const sentViaWs = driverSocketService.updateLocation({
+      lat: current.latitude,
+      lng: current.longitude,
+      heading: current.heading,
+      speed: current.speed,
+      orderId: activeOrderIdRef.current ?? undefined,
+    });
 
     if (!sentViaWs) {
       await driverOrdersService.updateLocation({
@@ -112,7 +106,6 @@ export function LiveLocationProvider({
         longitude: current.longitude,
         heading: current.heading,
         speed: current.speed,
-        status: opStatus,
       });
     }
   }, []);
@@ -380,7 +373,6 @@ export function LiveLocationProvider({
     await driverOrdersService.updateLocation({
       latitude,
       longitude,
-      status: operational.current,
     });
   }, []);
 
@@ -391,7 +383,10 @@ export function LiveLocationProvider({
         background,
         enableBackground,
         activate,
-        sendStatus: (s) => send(s),
+        sendStatus: async (s) => {
+          const profile = await driverOrdersService.setMyStatus(s);
+          applyDriverProfileStatus(executeRef.current, profile);
+        },
         reportGuayaquilDemo,
       }}
     >

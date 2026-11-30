@@ -4,14 +4,12 @@ import { Body, Button } from "../../../components/ui";
 import type { Order } from "../../../domain/models";
 import { useLaundryNavigation } from "../../../navigation/useLaundryNavigation";
 import { useApp } from "../../../store/AppProvider";
-import { useLiveLocation } from "../model/LiveLocationContext";
 import { DriverHandoffCode } from "./DriverHandoffCode";
 
 // Llegada a planta: el chofer muestra su código y la sede lo valida en la web. Recién entonces
 // la solicitud pasa a "En planta" y el chofer queda libre.
 export function FacilityArrivalAction({ order }: { order: Order }) {
   const { execute } = useApp();
-  const { sendStatus } = useLiveLocation();
   const navigation = useLaundryNavigation();
   const [open, setOpen] = useState(false);
   const [done, setDone] = useState(false);
@@ -44,7 +42,6 @@ export function FacilityArrivalAction({ order }: { order: Order }) {
             r.driverAction(order.id, "ARRIVE_FACILITY");
             r.updateOrderVersion(order.id, updated.version ?? (order.version ?? 1) + 1, "AT_FACILITY");
           });
-          void sendStatus("AVAILABLE").catch(() => {});
           setOpen(false);
           setDone(true);
           navigation.popTo("DriverRoute");

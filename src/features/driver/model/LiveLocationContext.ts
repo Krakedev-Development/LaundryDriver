@@ -1,6 +1,8 @@
 import { createContext, useContext } from "react";
-import type { OperationalStatus } from "../../../domain/models";
-import { driverOrdersService } from "../../../services/orders/driverOrdersService";
+import {
+  driverOrdersService,
+  type ManualDriverStatus,
+} from "../../../services/orders/driverOrdersService";
 
 // El contexto vive en su propio archivo: así, al recargar en caliente el proveedor durante el
 // desarrollo, no se crea un contexto nuevo que deje a las pantallas sin proveedor.
@@ -48,7 +50,8 @@ export interface LiveLocationValue {
   /** Pide el permiso otra vez o abre los ajustes si quedó bloqueado. */
   activate(): Promise<void>;
   /** Envía el estado operativo junto con la ubicación real, si la hay. */
-  sendStatus(status: OperationalStatus): Promise<void>;
+  /** Conectarse (Disponible) o desconectarse; el servidor confirma el estado resultante. */
+  sendStatus(status: ManualDriverStatus): Promise<void>;
   /** Reporta coordenadas de prueba en Guayaquil (-2.1894, -79.8891) para emuladores. */
   reportGuayaquilDemo(): Promise<void>;
 }
@@ -62,7 +65,7 @@ const fallback: LiveLocationValue = {
   enableBackground: async () => {},
   activate: async () => {},
   sendStatus: async (status) => {
-    await driverOrdersService.updateLocation({ status });
+    await driverOrdersService.setMyStatus(status);
   },
   reportGuayaquilDemo: async () => {
     if (!DEMO_LOCATION_ENABLED) throw Error(DEMO_DISABLED_MESSAGE);

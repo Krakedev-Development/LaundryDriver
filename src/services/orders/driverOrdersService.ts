@@ -137,16 +137,16 @@ export type VerifyHandoffPayload = {
   notes?: string;
 } & ({ code: string; qrToken?: undefined } | { qrToken: string; code?: undefined });
 
-// Coordenadas reales del GPS (las dos o ninguna) y/o estado. Sin GPS se envía solo el estado.
-export type UpdateDriverLocationPayload =
-  | {
-      latitude: number;
-      longitude: number;
-      heading?: number;
-      speed?: number;
-      status?: "AVAILABLE" | "ON_SERVICE" | "BREAK" | "OFFLINE";
-    }
-  | { latitude?: undefined; longitude?: undefined; heading?: undefined; speed?: undefined; status: "AVAILABLE" | "ON_SERVICE" | "BREAK" | "OFFLINE" };
+// Coordenadas reales del GPS. El estado no viaja con la ubicación: se cambia con setMyStatus.
+export type UpdateDriverLocationPayload = {
+  latitude: number;
+  longitude: number;
+  heading?: number;
+  speed?: number;
+};
+
+/** Lo único que el chofer elige; En servicio y En pausa los calcula el servidor. */
+export type ManualDriverStatus = "AVAILABLE" | "OFFLINE";
 
 export interface BackendDriverProfile {
   id: string;
@@ -155,6 +155,9 @@ export interface BackendDriverProfile {
   vehicle: string | null;
   plate: string | null;
   status: "AVAILABLE" | "ON_SERVICE" | "BREAK" | "OFFLINE";
+  /** Motivo de un estado puesto por el sistema: pausa por conexión o sede fuera de horario. */
+  statusReason?: "CONNECTION_LOST" | "OUT_OF_HOURS" | null;
+  statusChangedAt?: string | null;
   latitude: number | null;
   longitude: number | null;
   locationAt: string | null;
@@ -632,6 +635,25 @@ export const driverOrdersService = {
       expectedVersion,
       note,
       explicitToken,
+    );
+  },
+
+  /** Perfil del chofer con su estado calculado por el servidor. */
+  async getMyProfile(explicitToken?: string | null): Promise<BackendDriverProfile> {
+    const token = await resolveToken(explicitToken);
+    return await apiClient.get<BackendDriverProfile>("/drivers/me", { accessToken: token });
+  },
+
+  /** Conectarse (Disponible) o desconectarse. */
+  async setMyStatus(
+    status: ManualDriverStatus,
+    explicitToken?: string | null,
+  ): Promise<BackendDriverProfile> {
+    const token = await resolveToken(explicitToken);
+    return await apiClient.put<BackendDriverProfile>(
+      "/drivers/me/status",
+      { status },
+      { accessToken: token },
     );
   },
 

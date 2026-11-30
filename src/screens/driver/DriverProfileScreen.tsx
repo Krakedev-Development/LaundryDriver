@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { Page } from "../../components/Page";
 import {
   ProfileDetail,
@@ -15,7 +15,6 @@ import {
   Icon,
   Title,
   contentColors,
-  type IconName,
 } from "../../components/ui";
 import { useApp } from "../../store/AppProvider";
 import { visibleOrders } from "../../domain/repository";
@@ -23,7 +22,6 @@ import {
   deliveryStatuses,
   operationalLabels,
   pickupStatuses,
-  type OperationalStatus,
 } from "../../domain/models";
 import {
   DEMO_LOCATION_ENABLED,
@@ -32,67 +30,11 @@ import {
   useLiveLocation,
 } from "../../features/driver/model/LiveLocationContext";
 import { tactile } from "../../design-system/interaction";
-
-const ALL_OPERATIONAL_STATUSES: OperationalStatus[] = [
-  "AVAILABLE",
-  "ON_SERVICE",
-  "BREAK",
-  "OFFLINE",
-];
-
-const statusMeta: Record<
-  OperationalStatus,
-  {
-    label: string;
-    description: string;
-    icon: IconName;
-    bg: string;
-    border: string;
-    ink: string;
-    dot: string;
-  }
-> = {
-  AVAILABLE: {
-    label: "Disponible",
-    description: "Listo para recibir pedidos y avanzar en la ruta",
-    icon: "checkmark-circle",
-    bg: "#ECFDF5",
-    border: "#6EE7B7",
-    ink: "#065F46",
-    dot: "#10B981",
-  },
-  ON_SERVICE: {
-    label: "En servicio",
-    description: "En ruta activa de recogida o entrega",
-    icon: "navigate-circle",
-    bg: "#EFF6FF",
-    border: "#93C5FD",
-    ink: "#1E40AF",
-    dot: "#2563EB",
-  },
-  BREAK: {
-    label: "En pausa",
-    description: "Pausa temporal de almuerzo o descanso",
-    icon: "pause-circle",
-    bg: "#FFFBEB",
-    border: "#FCD34D",
-    ink: "#92400E",
-    dot: "#F59E0B",
-  },
-  OFFLINE: {
-    label: "Desconectado",
-    description: "Fuera de turno operativo",
-    icon: "power",
-    bg: "#F1F5F9",
-    border: "#CBD5E1",
-    ink: "#475569",
-    dot: "#64748B",
-  },
-};
+import { DriverStatusControl } from "../../features/driver/ui/DriverStatusControl";
 
 export function DriverProfileScreen() {
   const { state, execute } = useApp();
-  const { sendStatus, reportGuayaquilDemo } = useLiveLocation();
+  const { reportGuayaquilDemo } = useLiveLocation();
   const d = state.driver;
   const [updating, setUpdating] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -103,24 +45,6 @@ export function DriverProfileScreen() {
       pickupStatuses.includes(order.status) ||
       deliveryStatuses.includes(order.status),
   ).length;
-
-  const handleUpdateStatus = async (status: OperationalStatus) => {
-    if (d.operationalStatus === status || updating) return;
-    tactile("medium");
-    execute((r) => r.setDriverOperationalStatus(status));
-    setUpdating(true);
-    setFeedback(null);
-    try {
-      // Con la ubicación real si la hay; sin GPS se envía solo el estado.
-      await sendStatus(status);
-      setFeedback(`Estado sincronizado: ${operationalLabels[status]}`);
-    } catch {
-      // Offline fallback
-      setFeedback(`Estado local: ${operationalLabels[status]}`);
-    } finally {
-      setUpdating(false);
-    }
-  };
 
   const handleReportGuayaquilDemo = async () => {
     if (updating) return;
@@ -165,62 +89,7 @@ export function DriverProfileScreen() {
       />
 
       <ProfileSection title="Estado operativo en campo">
-        <View style={styles.statusGrid}>
-          {ALL_OPERATIONAL_STATUSES.map((status) => {
-            const active = d.operationalStatus === status;
-            const meta = statusMeta[status];
-            return (
-              <Pressable
-                key={status}
-                accessibilityRole="button"
-                accessibilityLabel={`Cambiar estado a ${meta.label}`}
-                accessibilityState={{ selected: active }}
-                disabled={updating}
-                onPress={() => void handleUpdateStatus(status)}
-                style={({ pressed }) => [
-                  styles.statusCard,
-                  active && {
-                    backgroundColor: meta.bg,
-                    borderColor: meta.border,
-                    borderWidth: 2,
-                  },
-                  pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] },
-                ]}
-              >
-                <View style={styles.statusHeader}>
-                  <View style={styles.statusHeaderLeft}>
-                    <View
-                      style={[styles.statusDot, { backgroundColor: meta.dot }]}
-                    />
-                    <Text
-                      style={[
-                        styles.statusTitle,
-                        active && { color: meta.ink, fontWeight: "800" },
-                      ]}
-                    >
-                      {meta.label}
-                    </Text>
-                  </View>
-                  {active && (
-                    <View
-                      style={[
-                        styles.activePill,
-                        { backgroundColor: meta.border },
-                      ]}
-                    >
-                      <Text
-                        style={[styles.activePillText, { color: meta.ink }]}
-                      >
-                        ACTIVO
-                      </Text>
-                    </View>
-                  )}
-                </View>
-                <Text style={styles.statusDesc}>{meta.description}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
+        <DriverStatusControl />
         {feedback && (
           <View style={styles.feedbackContainer}>
             <Icon

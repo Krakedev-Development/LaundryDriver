@@ -3,14 +3,12 @@ import type { Order } from "../../../domain/models";
 import { garmentCount } from "../../../domain/models";
 import { useAction } from "../../../components/ui";
 import { useApp } from "../../../store/AppProvider";
-import { useLiveLocation } from "./LiveLocationContext";
 import { parseCustodyInput, verifyCustody } from "./custody";
 import { advanceOnServer } from "./serverTransitions";
 import { useLaundryNavigation } from "../../../navigation/useLaundryNavigation";
 
 export function usePickupConfirmation(order: Order | undefined) {
   const { execute, state } = useApp();
-  const { sendStatus } = useLiveLocation();
   const navigation = useLaundryNavigation();
   const feedbackAction = useAction();
   const [checked, setChecked] = useState(false),
@@ -50,9 +48,6 @@ export function usePickupConfirmation(order: Order | undefined) {
           "PICKED_UP",
         );
       });
-
-      // Con la ubicación real si la hay; sin GPS se envía solo el estado.
-      void sendStatus("ON_SERVICE").catch(() => {});
     }, "Recogida confirmada.");
 
     if (ok) {
@@ -79,7 +74,6 @@ export function usePickupConfirmation(order: Order | undefined) {
           );
         });
       }
-      void sendStatus("ON_SERVICE").catch(() => {});
     }, "En camino a planta.");
 
     if (ok) {

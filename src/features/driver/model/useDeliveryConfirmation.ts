@@ -2,13 +2,11 @@ import { useState } from "react";
 import type { Order } from "../../../domain/models";
 import { useAction } from "../../../components/ui";
 import { useApp } from "../../../store/AppProvider";
-import { useLiveLocation } from "./LiveLocationContext";
 import { useLaundryNavigation } from "../../../navigation/useLaundryNavigation";
 import { parseCustodyInput, verifyCustody } from "./custody";
 
 export function useDeliveryConfirmation(order: Order | undefined) {
   const { execute } = useApp();
-  const { sendStatus } = useLiveLocation();
   const navigation = useLaundryNavigation();
   const feedbackAction = useAction();
   const [name, setName] = useState(order?.customerName ?? ""),
@@ -46,9 +44,6 @@ export function useDeliveryConfirmation(order: Order | undefined) {
           "DELIVERED",
         );
       });
-
-      // Con la ubicación real si la hay; sin GPS se envía solo el estado.
-      void sendStatus("AVAILABLE").catch(() => {});
     }, "Entrega confirmada.");
 
     if (ok) {

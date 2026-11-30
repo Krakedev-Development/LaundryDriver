@@ -1,7 +1,6 @@
 import { View } from "react-native";
 import { Button, type IconName, useAction } from "../../../components/ui";
 import { useApp } from "../../../store/AppProvider";
-import { useLiveLocation } from "../model/LiveLocationContext";
 import { advanceOnServer, isServerAction } from "../model/serverTransitions";
 import { FailedPickupAction } from "./FailedPickupAction";
 import { FacilityArrivalAction } from "./FacilityArrivalAction";
@@ -11,7 +10,6 @@ import { useLaundryNavigation } from "../../../navigation/useLaundryNavigation";
 
 export function DriverAction({ order }: { order: Order }) {
   const { execute, state } = useApp();
-  const { sendStatus } = useLiveLocation();
   const navigation = useLaundryNavigation();
   const feedbackAction = useAction();
   const actions: Partial<
@@ -83,7 +81,6 @@ export function DriverAction({ order }: { order: Order }) {
                     synced.status,
                   );
                 });
-                void sendStatus("ON_SERVICE").catch(() => {});
                 if (step === "START_PICKUP")
                   navigation.navigate("DriverMap", { orderId: order.id });
                 return;

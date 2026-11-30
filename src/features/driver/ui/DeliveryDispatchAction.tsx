@@ -4,14 +4,12 @@ import { Button } from "../../../components/ui";
 import type { Order } from "../../../domain/models";
 import { useLaundryNavigation } from "../../../navigation/useLaundryNavigation";
 import { useApp } from "../../../store/AppProvider";
-import { useLiveLocation } from "../model/LiveLocationContext";
 import { DriverHandoffCode } from "./DriverHandoffCode";
 
 // Salida a reparto: el chofer retira la ropa en planta mostrando su código; la sede lo valida
 // en la web y recién entonces la solicitud pasa a "En camino a entrega".
 export function DeliveryDispatchAction({ order }: { order: Order }) {
   const { execute } = useApp();
-  const { sendStatus } = useLiveLocation();
   const navigation = useLaundryNavigation();
   const [open, setOpen] = useState(false);
 
@@ -40,7 +38,6 @@ export function DeliveryDispatchAction({ order }: { order: Order }) {
               "OUT_FOR_DELIVERY",
             ),
           );
-          void sendStatus("ON_SERVICE").catch(() => {});
           setOpen(false);
           navigation.navigate("DriverMap", { orderId: order.id });
         }}
