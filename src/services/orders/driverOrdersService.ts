@@ -66,12 +66,15 @@ export interface BackendOrderItem {
   quantity: number;
   unitPrice: string | number;
   notes?: string | null;
+  garment?: { id: string; name: string; icon?: string | null } | null;
+  service?: { id: string; name: string } | null;
 }
 
 export interface BackendOrderExtra {
   id: string;
   extraId: string;
   price: string | number;
+  extra?: { id: string; name: string } | null;
 }
 
 export interface BackendOrderEvent {
@@ -84,6 +87,9 @@ export interface BackendOrderEvent {
 
 export interface BackendOrderDetails extends BackendOrderSummary {
   customerId?: string;
+  customerName?: string | null;
+  customerPhone?: string | null;
+  facility?: { id: string; name: string } | null;
   notes?: string | null;
   pricingModel?: "FIXED" | "PER_WEIGHT";
   estimatedWeightLb?: number | null;
@@ -322,9 +328,9 @@ export function mapBackendOrderToDomain(
     "items" in raw && raw.items && raw.items.length > 0
       ? raw.items.map((it) => ({
           id: it.garmentId,
-          garmentType: "Prenda de lavandería",
+          garmentType: it.garment?.name || "Prenda de lavandería",
           quantity: it.quantity,
-          serviceType: "Servicio estándar",
+          serviceType: it.service?.name || "Servicio estándar",
           unitPrice:
             typeof it.unitPrice === "string"
               ? parseFloat(it.unitPrice)
@@ -343,6 +349,17 @@ export function mapBackendOrderToDomain(
             iconName: "shirt-outline",
           },
         ];
+
+  const domainExtras =
+    "extras" in raw && raw.extras
+      ? raw.extras.map((ex) => ({
+          id: ex.extraId,
+          name: ex.extra?.name || "Extra",
+          description: "",
+          price:
+            typeof ex.price === "string" ? parseFloat(ex.price) : ex.price,
+        }))
+      : [];
 
   const timeline: TimelineEvent[] =
     "events" in raw && raw.events && raw.events.length > 0
@@ -363,18 +380,40 @@ export function mapBackendOrderToDomain(
           },
         ];
 
-  const assignedFacility =
-    facilities.find((f) => f.id === raw.facilityId)?.name || "Sede asignada";
+  let assignedFacility = "Sede Central Guayaquil";
+  if (
+    "facilityName" in raw &&
+    typeof raw.facilityName === "string" &&
+    raw.facilityName.trim() &&
+    raw.facilityName !== "Sede asignada"
+  ) {
+    assignedFacility = raw.facilityName.trim();
+  } else if (
+    "facility" in raw &&
+    raw.facility &&
+    typeof raw.facility === "object" &&
+    "name" in raw.facility &&
+    typeof raw.facility.name === "string" &&
+    raw.facility.name.trim()
+  ) {
+    assignedFacility = raw.facility.name.trim();
+  } else {
+    const seeded = facilities.find((f) => f.id === raw.facilityId)?.name;
+    if (seeded) {
+      assignedFacility = seeded;
+    }
+  }
 
   return {
     id: raw.id,
+    number: typeof raw.number === "number" ? raw.number : undefined,
     customerId: ("customerId" in raw && raw.customerId) || "",
-    customerName: "Cliente",
-    customerPhone: "",
+    customerName: ("customerName" in raw && raw.customerName) || "Cliente",
+    customerPhone: ("customerPhone" in raw && raw.customerPhone) || "",
     status: (raw.status as OrderStatus) ?? "PICKUP_ASSIGNED",
     priority: false,
     items: domainItems,
-    extras: [],
+    extras: domainExtras,
     pricing,
     pickup,
     delivery,
@@ -426,14 +465,19 @@ export const driverOrdersService = {
       return [];
     }
 
+    // Si falla el detalle se reintenta una vez; si vuelve a fallar se marca como incompleto para
+    // que no reemplace la dirección, la franja y las prendas que el teléfono ya tenía.
     const detailedOrders = await Promise.all(
       summaries.map(async (summary) => {
-        try {
-          const detail = await this.getOrder(summary.id, token);
-          return mapBackendOrderToDomain(detail);
-        } catch {
-          return mapBackendOrderToDomain(summary);
+        for (let attempt = 0; attempt < 2; attempt += 1) {
+          try {
+            const detail = await this.getOrder(summary.id, token);
+            return mapBackendOrderToDomain(detail);
+          } catch {
+            if (attempt === 0) await new Promise((r) => setTimeout(r, 400));
+          }
         }
+        return { ...mapBackendOrderToDomain(summary), detailMissing: true };
       }),
     );
 

@@ -12,6 +12,7 @@ import {
 } from "../../components/ui";
 import { useApp } from "../../store/AppProvider";
 import { visibleOrders } from "../../domain/repository";
+import { orderLabel } from "../../domain/models";
 import type { ScreenProps } from "../../navigation/routes";
 import { driverServiceStyles } from "../../components/DriverServicePresentation";
 import { PickupGarmentFields } from "../../features/driver/ui/PickupGarmentFields";
@@ -39,6 +40,15 @@ export function DriverPickupConfirmScreen({
   const isCustodyHeld =
     form.pickedUpConfirmed ||
     ["PICKED_UP", "HEADING_TO_FACILITY"].includes(order.status);
+
+  const targetFacility =
+    (order.facilityName &&
+      order.facilityName !== "Sede asignada" &&
+      order.facilityName.trim()) ||
+    (state.driver.facilityName &&
+      state.driver.facilityName !== "Sede asignada" &&
+      state.driver.facilityName.trim()) ||
+    "Sede Central Guayaquil";
 
   return (
     <Page
@@ -80,7 +90,7 @@ export function DriverPickupConfirmScreen({
       }
     >
       <View style={styles.topHeader}>
-        <Badge>{order.id}</Badge>
+        <Badge>{orderLabel(order)}</Badge>
         <View
           style={[
             styles.stepPill,
@@ -118,7 +128,7 @@ export function DriverPickupConfirmScreen({
             />
           </View>
           <Title style={styles.custodySuccessTitle}>
-            Prendas recibidas en Guayaquil
+            Prendas recibidas con éxito
           </Title>
           <Body muted style={styles.custodySuccessText}>
             La recolección fue registrada y verificada exitosamente. Continúa tu
@@ -127,7 +137,7 @@ export function DriverPickupConfirmScreen({
           <View style={styles.facilityInfoBox}>
             <Icon name="business-outline" size={16} color={contentColors.primary} />
             <Text style={styles.facilityInfoText}>
-              Destino: {order.facilityName || "Planta Kennedy Norte"}
+              Destino: {targetFacility}
             </Text>
           </View>
           {form.feedback}
