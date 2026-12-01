@@ -152,7 +152,7 @@ test("en pausa: Reanudar o desconectarse con el interruptor", async ({ page }) =
   expect(calls).toEqual(["AVAILABLE"]);
 });
 
-test("la tarjeta de ruta ya no tiene acciones ni etiquetas de disponibilidad, y el perfil usa el mismo control", async ({ page }) => {
+test("la tarjeta de ruta ya no tiene acciones de disponibilidad, y el perfil solo muestra la etiqueta", async ({ page }) => {
   await asDriver(page, { operationalStatus: "AVAILABLE", statusReason: null });
   await mockServer(page, {
     current: { status: "AVAILABLE", statusReason: null },
@@ -165,12 +165,11 @@ test("la tarjeta de ruta ya no tiene acciones ni etiquetas de disponibilidad, y 
   await expect(page.getByRole("switch")).toHaveCount(1);
 
   await page.getByRole("tab", { name: "Perfil", exact: true }).click();
-  await expect(page.getByText("Estado operativo en campo")).toBeVisible();
-  // Una instancia del mismo componente por pantalla (la de ruta queda montada en su pestaña).
-  const all = page.getByTestId("driver-availability");
-  await expect(all).toHaveCount(2);
-  await expect(all.nth(1)).toContainText("Disponible");
-  await expect(all.nth(1).getByRole("switch")).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByText("Vehículo asignado")).toBeVisible();
+  await expect(page.getByText("Estado operativo en campo")).toHaveCount(0);
+  // Solo existe la instancia de la ruta, montada en su pestaña oculta: en el perfil no hay interruptor.
+  await expect(page.getByTestId("driver-availability")).toHaveCount(1);
+  await expect(page.getByRole("switch")).toHaveCount(0);
   await page.screenshot({ path: "test-results/availability-profile.png", fullPage: true });
 });
 
