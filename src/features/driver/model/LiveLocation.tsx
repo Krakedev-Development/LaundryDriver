@@ -11,8 +11,6 @@ import {
   type PendingRecalibration,
 } from "./gpsFilter";
 import {
-  DEMO_LOCATION_ENABLED,
-  GUAYAQUIL_DEMO_COORDS,
   LiveLocationContext,
   type BackgroundLocationStatus,
   type LocationStatus,
@@ -355,27 +353,6 @@ export function LiveLocationProvider({
     await start(true);
   }, [start]);
 
-  const reportGuayaquilDemo = useCallback(async () => {
-    if (!DEMO_LOCATION_ENABLED) {
-      throw Error("La ubicación de prueba solo está disponible en desarrollo.");
-    }
-    const { latitude, longitude } = GUAYAQUIL_DEMO_COORDS;
-    fix.current = { latitude, longitude };
-    lastSentFix.current = { latitude, longitude };
-    executeRef.current((repo) => repo.setDriverLocation(latitude, longitude));
-    setStatus("granted");
-    lastSentAt.current = Date.now();
-    driverSocketService.updateLocation({
-      lat: latitude,
-      lng: longitude,
-      orderId: activeOrderIdRef.current ?? undefined,
-    });
-    await driverOrdersService.updateLocation({
-      latitude,
-      longitude,
-    });
-  }, []);
-
   return (
     <LiveLocationContext.Provider
       value={{
@@ -387,7 +364,6 @@ export function LiveLocationProvider({
           const profile = await driverOrdersService.setMyStatus(s);
           applyDriverProfileStatus(executeRef.current, profile);
         },
-        reportGuayaquilDemo,
       }}
     >
       {children}
