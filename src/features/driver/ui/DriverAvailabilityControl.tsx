@@ -54,12 +54,12 @@ function useLiveConnection(): boolean {
 }
 
 /**
- * Disponibilidad del chofer: estado confirmado por el servidor e interruptor de conexión. Lo usan
- * la pantalla de ruta y el perfil. No calcula estados: solo pide conectarse, desconectarse o
- * reanudar con la acción existente y muestra lo que el servidor confirma. `embedded` lo muestra
- * sin borde propio, para usarlo dentro de una sección que ya tiene uno (perfil).
+ * Disponibilidad del chofer: estado confirmado por el servidor e interruptor de conexión. Solo
+ * aparece en la pantalla de ruta (el perfil muestra únicamente la etiqueta). No calcula estados:
+ * solo pide conectarse, desconectarse o reanudar con la acción existente y muestra lo que el
+ * servidor confirma.
  */
-export function DriverAvailabilityControl({ embedded = false }: { embedded?: boolean }) {
+export function DriverAvailabilityControl() {
   const { state } = useApp();
   const { sendStatus } = useLiveLocation();
   const notify = useFeedback();
@@ -107,7 +107,7 @@ export function DriverAvailabilityControl({ embedded = false }: { embedded?: boo
   const showFooter = Boolean(view.note);
 
   return (
-    <View style={[styles.card, embedded && styles.embedded]} testID="driver-availability">
+    <View style={styles.card} testID="driver-availability">
       <View style={styles.row}>
         <View style={styles.texts} accessibilityLiveRegion="polite">
           <View style={styles.labelRow}>
@@ -174,7 +174,6 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     gap: 8,
   },
-  embedded: { borderWidth: 0, borderRadius: 0, backgroundColor: "transparent" },
   row: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44 },
   texts: { flex: 1, gap: 2 },
   labelRow: { flexDirection: "row", alignItems: "center", gap: 8 },

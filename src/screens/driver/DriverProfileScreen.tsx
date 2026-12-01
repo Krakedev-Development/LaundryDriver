@@ -21,7 +21,6 @@ import {
   operationalLabels,
   pickupStatuses,
 } from "../../domain/models";
-import { DriverAvailabilityControl } from "../../features/driver/ui/DriverAvailabilityControl";
 
 export function DriverProfileScreen() {
   const { state, execute } = useApp();
@@ -49,10 +48,6 @@ export function DriverProfileScreen() {
           { label: "Unidad", text: d.vehiclePlate },
         ]}
       />
-
-      <ProfileSection title="Estado operativo en campo">
-        <DriverAvailabilityControl embedded />
-      </ProfileSection>
 
       <ProfileSection title="Vehículo asignado">
         <ProfileDetail label="Vehículo" icon="car-outline">
