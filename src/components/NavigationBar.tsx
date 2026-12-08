@@ -51,7 +51,7 @@ export function NavigationBar({
                         ? (selectedIcons[tab.route] ?? tab.icon)
                         : tab.icon
                     }
-                    size={16}
+                    size={22}
                     color={ink}
                   />
                 </View>
@@ -86,16 +86,16 @@ const styles = StyleSheet.create({
   tab: {
     flex: 1,
     minWidth: 0,
-    minHeight: 64,
-    paddingVertical: 8,
+    minHeight: 74,
+    paddingVertical: 10,
     alignItems: "center",
     justifyContent: "center",
-    gap: 4,
+    gap: 5,
   },
-  iconSlot: { height: 20, alignItems: "center", justifyContent: "center" },
+  iconSlot: { height: 24, alignItems: "center", justifyContent: "center" },
   label: {
-    fontSize: 10,
-    lineHeight: 14,
+    fontSize: 12,
+    lineHeight: 16,
     textAlign: "center",
     letterSpacing: 0.1,
   },
