@@ -12,54 +12,17 @@ import {
   contentColors,
   useAction,
 } from "../components/ui";
-import {
-  GUAYAQUIL_BASE,
-  normalizeGuayaquilCoords,
-  stopKindMeta,
-  type StopKind,
-} from "../components/routeMapShared";
+import { stopKindMeta } from "../components/routeMapShared";
 import { useApp } from "../store/AppProvider";
 import { visibleOrders } from "../domain/repository";
-import { orderLabel, pickupStatuses, type Order } from "../domain/models";
-import { facilities } from "../domain/catalog";
+import { orderLabel } from "../domain/models";
 import type { ScreenProps } from "../navigation/routes";
 import { useLaundryNavigation } from "../navigation/useLaundryNavigation";
 import {
   openGoogleMapsDirections,
   openWazeDirections,
+  resolveOrderNavigationTarget,
 } from "../services/navigation/externalMaps";
-
-function destinationFor(order: Order): {
-  latitude: number;
-  longitude: number;
-  addressFull: string;
-  stopKind: StopKind;
-} {
-  if (["PICKED_UP", "HEADING_TO_FACILITY"].includes(order.status)) {
-    const f = facilities.find(
-      (f) => f.name === order.facilityName || f.id === order.facilityName,
-    );
-    return {
-      latitude: f?.latitude ?? GUAYAQUIL_BASE.latitude,
-      longitude: f?.longitude ?? GUAYAQUIL_BASE.longitude,
-      addressFull:
-        f?.address ?? (order.facilityName || "Planta Central Guayaquil"),
-      stopKind: "FACILITY",
-    };
-  }
-  const isPickup = pickupStatuses.includes(order.status);
-  const leg = isPickup
-    ? order.fulfillmentPlan.inbound
-    : order.fulfillmentPlan.outbound;
-  return {
-    latitude: leg.latitude || GUAYAQUIL_BASE.latitude,
-    longitude: leg.longitude || GUAYAQUIL_BASE.longitude,
-    addressFull:
-      leg.addressFull ||
-      (isPickup ? "Punto de recogida Guayaquil" : "Punto de entrega Guayaquil"),
-    stopKind: isPickup ? "PICKUP" : "DELIVERY",
-  };
-}
 
 export function DriverMapScreen({ route }: ScreenProps<"DriverMap">) {
   const navigation = useLaundryNavigation();
@@ -73,12 +36,12 @@ export function DriverMapScreen({ route }: ScreenProps<"DriverMap">) {
         <Empty text="Servicio no disponible." />
       </Page>
     );
-  const destination = destinationFor(o),
+  const destination = resolveOrderNavigationTarget(o),
     d = state.driver;
-  const normalized = normalizeGuayaquilCoords(
-    { latitude: d.currentLat, longitude: d.currentLng },
-    destination,
-  );
+  const hasDestCoords =
+    Number.isFinite(destination.latitude) &&
+    Number.isFinite(destination.longitude) &&
+    (destination.latitude !== 0 || destination.longitude !== 0);
   const meta = stopKindMeta(destination.stopKind);
 
   return (
@@ -109,8 +72,9 @@ export function DriverMapScreen({ route }: ScreenProps<"DriverMap">) {
           <View style={{ flex: 1, gap: 2 }}>
             <Body style={styles.addressText}>{destination.addressFull}</Body>
             <Text style={styles.coordsText}>
-              Coordenadas ({normalized.destination.latitude.toFixed(4)},{" "}
-              {normalized.destination.longitude.toFixed(4)})
+              {hasDestCoords
+                ? `Coordenadas (${destination.latitude.toFixed(4)}, ${destination.longitude.toFixed(4)})`
+                : "Coordenadas no disponibles en el pedido"}
             </Text>
           </View>
         </View>
@@ -135,8 +99,8 @@ export function DriverMapScreen({ route }: ScreenProps<"DriverMap">) {
             onPress={() => {
               void a.asyncRun(() =>
                 openGoogleMapsDirections(
-                  normalized.destination.latitude,
-                  normalized.destination.longitude,
+                  destination.latitude,
+                  destination.longitude,
                 ),
               );
             }}
@@ -152,8 +116,8 @@ export function DriverMapScreen({ route }: ScreenProps<"DriverMap">) {
             onPress={() => {
               void a.asyncRun(() =>
                 openWazeDirections(
-                  normalized.destination.latitude,
-                  normalized.destination.longitude,
+                  destination.latitude,
+                  destination.longitude,
                 ),
               );
             }}

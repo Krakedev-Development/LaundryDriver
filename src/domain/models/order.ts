@@ -57,6 +57,9 @@ export interface Order {
   pickup: PickupInfo;
   delivery: DeliveryInfo;
   facilityName: string;
+  facilityLatitude?: number;
+  facilityLongitude?: number;
+  facilityAddress?: string;
   assignedDriverId?: string;
   assignedDriverName?: string;
   assignedDriverPhone?: string;

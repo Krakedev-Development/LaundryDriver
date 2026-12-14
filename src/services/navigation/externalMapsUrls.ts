@@ -37,11 +37,23 @@ export function resolveOrderNavigationTarget(order: Order): NavigationTarget {
     const facility = facilities.find(
       (f) => f.name === order.facilityName || f.id === order.facilityName,
     );
+    const lat = isValidCoordinate(order.facilityLatitude)
+      ? order.facilityLatitude
+      : isValidCoordinate(facility?.latitude)
+        ? facility.latitude
+        : 0;
+    const lng = isValidCoordinate(order.facilityLongitude)
+      ? order.facilityLongitude
+      : isValidCoordinate(facility?.longitude)
+        ? facility.longitude
+        : 0;
     return {
-      latitude: facility?.latitude ?? GUAYAQUIL_FALLBACK.latitude,
-      longitude: facility?.longitude ?? GUAYAQUIL_FALLBACK.longitude,
+      latitude: lat,
+      longitude: lng,
       addressFull:
-        facility?.address ?? (order.facilityName || "Planta Central Guayaquil"),
+        order.facilityAddress ??
+        facility?.address ??
+        (order.facilityName || "Sede asignada"),
       isPickup: false,
       stopKind: "FACILITY",
     };
@@ -54,14 +66,10 @@ export function resolveOrderNavigationTarget(order: Order): NavigationTarget {
   const addressFull =
     (isPickup ? order.pickup.addressFull : order.delivery.addressFull) ||
     leg?.addressFull ||
-    (isPickup ? "Punto de recogida Guayaquil" : "Punto de entrega Guayaquil");
+    (isPickup ? "Punto de recogida" : "Punto de entrega");
 
-  const latitude = isValidCoordinate(leg?.latitude)
-    ? leg.latitude
-    : GUAYAQUIL_FALLBACK.latitude;
-  const longitude = isValidCoordinate(leg?.longitude)
-    ? leg.longitude
-    : GUAYAQUIL_FALLBACK.longitude;
+  const latitude = isValidCoordinate(leg?.latitude) ? leg.latitude : 0;
+  const longitude = isValidCoordinate(leg?.longitude) ? leg.longitude : 0;
 
   return {
     latitude,

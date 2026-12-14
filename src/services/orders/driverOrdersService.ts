@@ -85,11 +85,19 @@ export interface BackendOrderEvent {
   createdAt: string;
 }
 
+export interface BackendFacilitySummary {
+  id: string;
+  name: string;
+  address?: string | null;
+  latitude?: number | string | null;
+  longitude?: number | string | null;
+}
+
 export interface BackendOrderDetails extends BackendOrderSummary {
   customerId?: string;
   customerName?: string | null;
   customerPhone?: string | null;
-  facility?: { id: string; name: string } | null;
+  facility?: BackendFacilitySummary | null;
   notes?: string | null;
   pricingModel?: "FIXED" | "PER_WEIGHT";
   estimatedWeightLb?: number | null;
@@ -190,14 +198,13 @@ async function resolveToken(explicitToken?: string | null): Promise<string> {
 }
 
 function normalizeCoordinates(
-  lat: number | string | undefined,
-  lng: number | string | undefined,
-  fallback: { latitude: number; longitude: number },
+  lat: number | string | undefined | null,
+  lng: number | string | undefined | null,
 ): { latitude: number; longitude: number } {
   const nLat = typeof lat === "string" ? parseFloat(lat) : Number(lat);
   const nLng = typeof lng === "string" ? parseFloat(lng) : Number(lng);
-  if (!Number.isFinite(nLat) || !Number.isFinite(nLng) || nLat === 0 || nLat < -8) {
-    return fallback;
+  if (!Number.isFinite(nLat) || !Number.isFinite(nLng) || (nLat === 0 && nLng === 0)) {
+    return { latitude: 0, longitude: 0 };
   }
   return { latitude: nLat, longitude: nLng };
 }
@@ -205,6 +212,7 @@ function normalizeCoordinates(
 export function mapBackendOrderToDomain(
   raw: BackendOrderSummary | BackendOrderDetails,
   fallbackDriverName = "Chofer",
+  facilityMap?: ReadonlyMap<string, BackendFacilitySummary>,
 ): Order {
   const totalNum =
     typeof raw.total === "string" ? parseFloat(raw.total) : (raw.total ?? 0);
@@ -229,13 +237,11 @@ export function mapBackendOrderToDomain(
   const inboundCoords = normalizeCoordinates(
     inboundLeg?.latitude,
     inboundLeg?.longitude,
-    GUAYAQUIL_COORDINATES.center,
   );
 
   const outboundCoords = normalizeCoordinates(
     outboundLeg?.latitude,
     outboundLeg?.longitude,
-    GUAYAQUIL_COORDINATES.center,
   );
 
   const inboundDomainLeg: Leg = {
@@ -383,7 +389,17 @@ export function mapBackendOrderToDomain(
           },
         ];
 
-  let assignedFacility = "Sede Central Guayaquil";
+  const matchedFacility =
+    ("facility" in raw && raw.facility ? raw.facility : undefined) ??
+    facilityMap?.get(raw.facilityId);
+  const facilityCoords = normalizeCoordinates(
+    matchedFacility?.latitude,
+    matchedFacility?.longitude,
+  );
+  const hasFacilityCoords =
+    facilityCoords.latitude !== 0 || facilityCoords.longitude !== 0;
+
+  let assignedFacility = "Sede asignada";
   if (
     "facilityName" in raw &&
     typeof raw.facilityName === "string" &&
@@ -391,15 +407,8 @@ export function mapBackendOrderToDomain(
     raw.facilityName !== "Sede asignada"
   ) {
     assignedFacility = raw.facilityName.trim();
-  } else if (
-    "facility" in raw &&
-    raw.facility &&
-    typeof raw.facility === "object" &&
-    "name" in raw.facility &&
-    typeof raw.facility.name === "string" &&
-    raw.facility.name.trim()
-  ) {
-    assignedFacility = raw.facility.name.trim();
+  } else if (matchedFacility?.name?.trim()) {
+    assignedFacility = matchedFacility.name.trim();
   } else {
     const seeded = facilities.find((f) => f.id === raw.facilityId)?.name;
     if (seeded) {
@@ -421,6 +430,9 @@ export function mapBackendOrderToDomain(
     pickup,
     delivery,
     facilityName: assignedFacility,
+    facilityLatitude: hasFacilityCoords ? facilityCoords.latitude : undefined,
+    facilityLongitude: hasFacilityCoords ? facilityCoords.longitude : undefined,
+    facilityAddress: matchedFacility?.address?.trim() || undefined,
     assignedDriverName: fallbackDriverName,
     paymentMethod: "",
     paymentStatus: raw.paymentStatus === "PAID" ? "PAGADO" : "PENDIENTE",
@@ -468,23 +480,34 @@ export const driverOrdersService = {
       return [];
     }
 
-    // Si falla el detalle se reintenta una vez; si vuelve a fallar se marca como incompleto para
-    // que no reemplace la dirección, la franja y las prendas que el teléfono ya tenía.
-    const detailedOrders = await Promise.all(
-      summaries.map(async (summary) => {
-        for (let attempt = 0; attempt < 2; attempt += 1) {
-          try {
-            const detail = await this.getOrder(summary.id, token);
-            return mapBackendOrderToDomain(detail);
-          } catch {
-            if (attempt === 0) await new Promise((r) => setTimeout(r, 400));
+    const [facilityRows, detailedOrders] = await Promise.all([
+      apiClient
+        .get<BackendFacilitySummary[]>("/facilities", { accessToken: token })
+        .catch(() => [] as BackendFacilitySummary[]),
+      Promise.all(
+        summaries.map(async (summary) => {
+          for (let attempt = 0; attempt < 2; attempt += 1) {
+            try {
+              const detail = await this.getOrder(summary.id, token);
+              return { detail, missing: false as const };
+            } catch {
+              if (attempt === 0) await new Promise((r) => setTimeout(r, 400));
+            }
           }
-        }
-        return { ...mapBackendOrderToDomain(summary), detailMissing: true };
-      }),
+          return { detail: summary, missing: true as const };
+        }),
+      ),
+    ]);
+
+    const facilityMap = new Map<string, BackendFacilitySummary>(
+      (Array.isArray(facilityRows) ? facilityRows : []).map((f) => [f.id, f]),
     );
 
-    return detailedOrders;
+    return detailedOrders.map(({ detail, missing }) =>
+      missing
+        ? { ...mapBackendOrderToDomain(detail, "Chofer", facilityMap), detailMissing: true }
+        : mapBackendOrderToDomain(detail, "Chofer", facilityMap),
+    );
   },
 
   async getRawAssignedOrders(

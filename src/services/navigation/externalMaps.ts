@@ -40,7 +40,11 @@ export async function openGoogleMapsDirections(
   latitude: number,
   longitude: number,
 ): Promise<boolean> {
-  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+  if (
+    !Number.isFinite(latitude) ||
+    !Number.isFinite(longitude) ||
+    (latitude === 0 && longitude === 0)
+  ) {
     Alert.alert(
       "Coordenadas no disponibles",
       "Esta parada no cuenta con coordenadas validas para abrir Google Maps.",
@@ -57,7 +61,11 @@ export async function openWazeDirections(
   latitude: number,
   longitude: number,
 ): Promise<boolean> {
-  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+  if (
+    !Number.isFinite(latitude) ||
+    !Number.isFinite(longitude) ||
+    (latitude === 0 && longitude === 0)
+  ) {
     Alert.alert(
       "Coordenadas no disponibles",
       "Esta parada no cuenta con coordenadas validas para abrir Waze.",

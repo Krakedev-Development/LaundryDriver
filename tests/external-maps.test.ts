@@ -5,7 +5,6 @@ import { visibleOrders } from "../src/domain/repository";
 import {
   buildGoogleMapsDirectionsUrl,
   buildWazeDirectionsUrl,
-  GUAYAQUIL_FALLBACK,
   resolveOrderNavigationTarget,
 } from "../src/services/navigation/externalMapsUrls";
 
@@ -78,6 +77,19 @@ test("resolveOrderNavigationTarget uses active pickup or delivery leg coordinate
   };
 
   const fallbackTarget = resolveOrderNavigationTarget(missingCoordsOrder);
-  assert.equal(fallbackTarget.latitude, GUAYAQUIL_FALLBACK.latitude);
-  assert.equal(fallbackTarget.longitude, GUAYAQUIL_FALLBACK.longitude);
+  assert.equal(fallbackTarget.latitude, 0);
+  assert.equal(fallbackTarget.longitude, 0);
+
+  const facilityOrder = {
+    ...pickupOrder,
+    status: "HEADING_TO_FACILITY" as const,
+    facilityLatitude: -0.1807,
+    facilityLongitude: -78.4678,
+    facilityAddress: "Planta Quito Norte",
+  };
+  const facilityTarget = resolveOrderNavigationTarget(facilityOrder);
+  assert.equal(facilityTarget.stopKind, "FACILITY");
+  assert.equal(facilityTarget.latitude, -0.1807);
+  assert.equal(facilityTarget.longitude, -78.4678);
+  assert.equal(facilityTarget.addressFull, "Planta Quito Norte");
 });
