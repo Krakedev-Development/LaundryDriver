@@ -1,3 +1,4 @@
+import { theme } from "../../../design-system/tokens";
 import { useEffect, useRef } from "react";
 import { ActivityIndicator, Animated, Easing, Pressable, StyleSheet, View } from "react-native";
 import { Icon } from "../../../components/ui";
@@ -50,7 +51,7 @@ export function AvailabilitySwitch({
   }, [on, reduced, position]);
 
   const disabled = locked || busy;
-  const track = position.interpolate({ inputRange: [0, 1], outputRange: ["#CBD5E1", color] });
+  const track = position.interpolate({ inputRange: [0, 1], outputRange: [theme.colors.border, color] });
   const translateX = position.interpolate({ inputRange: [0, 1], outputRange: [0, TRAVEL] });
 
   return (
@@ -71,7 +72,7 @@ export function AvailabilitySwitch({
           {busy ? (
             <ActivityIndicator size="small" color={color} style={styles.spinner} />
           ) : locked ? (
-            <Icon name="lock-closed" size={11} color="#64748B" />
+            <Icon name="lock-closed" size={11} color={theme.colors.muted} />
           ) : (
             <View />
           )}
@@ -98,7 +99,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
     alignItems: "center",
     justifyContent: "center",
-    shadowColor: "#0F172A",
+    shadowColor: theme.colors.text,
     shadowOpacity: 0.15,
     shadowRadius: 2,
     shadowOffset: { width: 0, height: 1 },

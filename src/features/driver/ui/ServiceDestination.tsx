@@ -1,3 +1,4 @@
+import { theme } from "../../../design-system/tokens";
 import { StyleSheet, View } from "react-native";
 import { Body, Button, Card } from "../../../components/ui";
 import { type Order } from "../../../domain/models";
@@ -76,13 +77,13 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   wazeBtn: {
-    backgroundColor: "#F0F9FF",
-    borderColor: "#38BDF8",
+    backgroundColor: theme.colors.infoSoft,
+    borderColor: theme.colors.aqua,
     borderWidth: 1.5,
     borderRadius: 12,
   },
   wazeBtnText: {
-    color: "#0369A1",
+    color: theme.colors.primary,
     fontWeight: "700",
   },
 });

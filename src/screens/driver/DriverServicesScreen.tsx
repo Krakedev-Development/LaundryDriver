@@ -1,3 +1,4 @@
+import { theme } from "../../design-system/tokens";
 import {
   SegmentedControl,
   SearchField,
@@ -122,7 +123,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     backgroundColor: contentColors.soft,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: theme.colors.border,
   },
   countBadge: {
     flexDirection: "row",

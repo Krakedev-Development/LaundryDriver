@@ -1,3 +1,4 @@
+import { theme } from "../../design-system/tokens";
 import { StyleSheet, View } from "react-native";
 import { Page } from "../../components/Page";
 import {
@@ -15,6 +16,8 @@ import {
   contentColors,
 } from "../../components/ui";
 import { useApp } from "../../store/AppProvider";
+import { useReducedMotion } from "../../design-system/MotionProvider";
+import { logoutWithBubbles } from "../../design-system/motion/sessionActions";
 import { visibleOrders } from "../../domain/repository";
 import {
   deliveryStatuses,
@@ -24,6 +27,7 @@ import {
 
 export function DriverProfileScreen() {
   const { state, execute } = useApp();
+  const reduced = useReducedMotion();
   const d = state.driver;
 
   const activeRouteCount = visibleOrders(state).filter(
@@ -82,7 +86,11 @@ export function DriverProfileScreen() {
         </View>
       </ProfileSection>
 
-      <ProfileLogout onPress={() => execute((r) => r.logout())} />
+      <ProfileLogout
+        onPress={() =>
+          logoutWithBubbles(() => execute((r) => r.logout()), reduced)
+        }
+      />
     </Page>
   );
 }
@@ -103,7 +111,7 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: theme.colors.border,
     backgroundColor: "#FFFFFF",
     gap: 4,
   },
@@ -126,12 +134,12 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 18,
     fontWeight: "700",
-    color: "#0F172A",
+    color: theme.colors.text,
   },
   statusDesc: {
     fontSize: 12,
     lineHeight: 16,
-    color: "#64748B",
+    color: theme.colors.muted,
     paddingLeft: 16,
   },
   activePill: {

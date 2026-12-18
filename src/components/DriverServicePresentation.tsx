@@ -27,7 +27,7 @@ export function DriverServiceMeta({
 }) {
   return (
     <View style={driverServiceStyles.meta}>
-      <Icon name={icon} size={14} color="#9CA3AF" />
+      <Icon name={icon} size={14} color={theme.colors.disabled} />
       <View style={driverServiceStyles.info}>{children}</View>
     </View>
   );
@@ -58,54 +58,54 @@ export const driverServiceStyles = StyleSheet.create({
     justifyContent: "space-between",
     gap: 8,
   },
-  id: { fontSize: 18, lineHeight: 25, fontWeight: "700", color: "#111827" },
+  id: { fontSize: 18, lineHeight: 25, fontWeight: "700", color: theme.colors.text },
   titleRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   title: {
     fontSize: 15,
     lineHeight: 21,
     fontWeight: "700",
-    color: "#374151",
+    color: theme.colors.text,
     flexShrink: 1,
   },
   customer: {
     fontSize: 16,
     lineHeight: 22,
     fontWeight: "600",
-    color: "#111827",
+    color: theme.colors.text,
   },
   meta: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
   info: { flex: 1, minWidth: 0 },
-  text: { fontSize: 14, lineHeight: 21, color: "#6B7280" },
+  text: { fontSize: 14, lineHeight: 21, color: theme.colors.muted },
   garment: {
     borderBottomWidth: 1,
-    borderBottomColor: "#F3F4F6",
+    borderBottomColor: theme.colors.divider,
     paddingVertical: 7,
   },
-  label: { fontSize: 13, lineHeight: 19, fontWeight: "600", color: "#374151" },
-  input: { borderRadius: 10, fontSize: 14, backgroundColor: "#FAFAFA" },
+  label: { fontSize: 13, lineHeight: 19, fontWeight: "600", color: theme.colors.text },
+  input: { borderRadius: 10, fontSize: 14, backgroundColor: theme.colors.soft },
   count: {
     fontSize: 24,
     fontWeight: "700",
     textAlign: "center",
     borderRadius: 10,
-    backgroundColor: "#FAFAFA",
-    color: "#111827",
+    backgroundColor: theme.colors.soft,
+    color: theme.colors.text,
   },
   check: {
     borderWidth: 1,
-    borderColor: "#E5E7EB",
+    borderColor: theme.colors.border,
     borderRadius: 10,
     padding: 12,
     backgroundColor: "#FFFFFF",
   },
-  checked: { borderColor: "#93C5FD", backgroundColor: "#EFF6FF" },
+  checked: { borderColor: theme.colors.focus, backgroundColor: theme.colors.infoSoft },
   notice: {
-    backgroundColor: "#F9FAFB",
+    backgroundColor: theme.colors.soft,
     borderRadius: 8,
     padding: 10,
     fontSize: 12,
     lineHeight: 18,
-    color: "#6B7280",
+    color: theme.colors.muted,
   },
   primary: {
     borderRadius: 12,

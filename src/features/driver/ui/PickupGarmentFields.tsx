@@ -1,3 +1,4 @@
+import { theme } from "../../../design-system/tokens";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import {
   Body,
@@ -84,7 +85,7 @@ export function PickupGarmentFields({
             <Icon
               name="remove"
               size={22}
-              color={safeCount <= 1 ? "#94A3B8" : contentColors.primary}
+              color={safeCount <= 1 ? theme.colors.disabled : contentColors.primary}
             />
           </Pressable>
 
@@ -135,9 +136,9 @@ export function PickupGarmentFields({
 const styles = StyleSheet.create({
   itemsList: {
     borderRadius: 10,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: theme.colors.background,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: theme.colors.border,
     paddingHorizontal: 10,
     paddingVertical: 4,
   },
@@ -147,16 +148,16 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingVertical: 8,
     borderBottomWidth: 1,
-    borderBottomColor: "#F1F5F9",
+    borderBottomColor: theme.colors.soft,
   },
   qtyBadge: {
     minWidth: 28,
     height: 24,
     paddingHorizontal: 6,
     borderRadius: 6,
-    backgroundColor: "#EFF6FF",
+    backgroundColor: theme.colors.infoSoft,
     borderWidth: 1,
-    borderColor: "#BFDBFE",
+    borderColor: theme.colors.border,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -170,14 +171,14 @@ const styles = StyleSheet.create({
     fontSize: 11,
     lineHeight: 15,
     fontWeight: "600",
-    color: "#64748B",
+    color: theme.colors.muted,
   },
   counterControlBox: {
     padding: 10,
     borderRadius: 12,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: theme.colors.background,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: theme.colors.border,
   },
   stepperRow: {
     flexDirection: "row",
@@ -202,7 +203,7 @@ const styles = StyleSheet.create({
     borderColor: contentColors.primary,
   },
   stepBtnDisabled: {
-    borderColor: "#CBD5E1",
-    backgroundColor: "#F1F5F9",
+    borderColor: theme.colors.border,
+    backgroundColor: theme.colors.soft,
   },
 });

@@ -1,3 +1,4 @@
+import { theme } from "../design-system/tokens";
 import { useState } from "react";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { Body, Button, Icon, contentColors, useAction } from "./ui";
@@ -239,8 +240,8 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#D6DFEA",
-    backgroundColor: "#F8FAFC",
+    borderColor: theme.colors.border,
+    backgroundColor: theme.colors.background,
   },
   headerRow: {
     flexDirection: "row",
@@ -263,12 +264,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   iconSlotPending: {
-    backgroundColor: "#EFF6FF",
-    borderColor: "#BFDBFE",
+    backgroundColor: theme.colors.infoSoft,
+    borderColor: theme.colors.border,
   },
   iconSlotSuccess: {
     backgroundColor: contentColors.successSoft,
-    borderColor: "#A7F3D0",
+    borderColor: theme.colors.successSoft,
   },
   labelTitle: {
     fontSize: 13,
@@ -288,16 +289,16 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   reqBadgeOptional: {
-    backgroundColor: "#EFF6FF",
-    borderColor: "#BFDBFE",
+    backgroundColor: theme.colors.infoSoft,
+    borderColor: theme.colors.border,
   },
   reqBadgeMandatory: {
     backgroundColor: contentColors.warningSoft,
-    borderColor: "#FDE68A",
+    borderColor: theme.colors.warningSoft,
   },
   reqBadgeDone: {
     backgroundColor: contentColors.successSoft,
-    borderColor: "#A7F3D0",
+    borderColor: theme.colors.successSoft,
   },
   reqBadgeText: {
     fontSize: 9,
@@ -318,7 +319,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     borderWidth: 1.5,
     borderColor: contentColors.primary,
-    backgroundColor: "#E2E8F0",
+    backgroundColor: theme.colors.border,
     position: "relative",
   },
   thumbnail: {
@@ -354,7 +355,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
   },
   miniActionDanger: {
-    borderColor: "#FECACA",
+    borderColor: theme.colors.dangerSoft,
     backgroundColor: contentColors.dangerSoft,
   },
   miniActionText: {
@@ -373,7 +374,7 @@ const styles = StyleSheet.create({
     width: "100%",
     height: 360,
     borderRadius: 14,
-    backgroundColor: "#0F172A",
+    backgroundColor: theme.colors.text,
   },
   fullPreviewFooter: {
     gap: 10,

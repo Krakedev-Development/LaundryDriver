@@ -1,3 +1,4 @@
+import { theme } from "../../design-system/tokens";
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Page } from "../../components/Page";
@@ -162,7 +163,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     backgroundColor: contentColors.soft,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: theme.colors.border,
   },
   syncText: {
     fontSize: 11,
@@ -217,23 +218,23 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
   nodePickup: {
-    backgroundColor: "#FEF3C7",
-    borderColor: "#D97706",
+    backgroundColor: theme.colors.warningSoft,
+    borderColor: theme.colors.warning,
   },
   nodeDelivery: {
-    backgroundColor: "#DCFCE7",
-    borderColor: "#16A34A",
+    backgroundColor: theme.colors.successSoft,
+    borderColor: theme.colors.success,
   },
   nodeIndex: {
     fontSize: 12,
     lineHeight: 14,
     fontWeight: "800",
-    color: "#0F172A",
+    color: theme.colors.text,
   },
   timelineConnector: {
     flex: 1,
     width: 2,
-    backgroundColor: "#E2E8F0",
+    backgroundColor: theme.colors.border,
     marginVertical: 4,
   },
   timelineContent: {

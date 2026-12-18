@@ -1,3 +1,4 @@
+import { theme } from "../../../design-system/tokens";
 import { ListItem } from "../../../components/presentation";
 import { BottomSheet } from "../../../components/overlay/OverlayPortal";
 import { useState } from "react";
@@ -88,8 +89,8 @@ const styles = StyleSheet.create({
   selectorCard: {
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
-    backgroundColor: "#F8FAFC",
+    borderColor: theme.colors.border,
+    backgroundColor: theme.colors.background,
     paddingHorizontal: 10,
   },
 });

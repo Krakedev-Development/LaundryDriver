@@ -1,3 +1,4 @@
+import { theme } from "../design-system/tokens";
 import { useReducedMotion } from "../design-system/MotionProvider";
 import { contentColors as colors } from "../components/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -136,7 +137,7 @@ export function ChatScreen({ route }: ScreenProps<"Chat">) {
             gap: 8,
           }}
         >
-          <Body style={{ color: "#B91C1C", flex: 1, fontSize: 12 }}>{error}</Body>
+          <Body style={{ color: theme.colors.danger, flex: 1, fontSize: 12 }}>{error}</Body>
           <Button
             label="Reintentar"
             secondary

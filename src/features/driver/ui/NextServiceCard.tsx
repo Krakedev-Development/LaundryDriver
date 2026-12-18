@@ -1,3 +1,4 @@
+import { theme } from "../../../design-system/tokens";
 import { useState } from "react";
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import { BottomSheet } from "../../../components/overlay/OverlayPortal";
@@ -51,19 +52,19 @@ export function NextServiceCard({ order: next }: { order: Order }) {
             <Icon
               name={isPickup ? "cube-outline" : "checkmark-done-circle-outline"}
               size={14}
-              color={isPickup ? "#92400E" : "#166534"}
+              color={isPickup ? theme.colors.warning : theme.colors.success}
             />
             <Text
               style={[
                 styles.stopKindText,
-                { color: isPickup ? "#92400E" : "#166534" },
+                { color: isPickup ? theme.colors.warning : theme.colors.success },
               ]}
             >
               {isPickup ? "RECOGIDA PRIORITARIA" : "ENTREGA PROGRAMADA"}
             </Text>
           </View>
           <View style={styles.priorityPill}>
-            <Icon name="flash" size={12} color="#1D4ED8" />
+            <Icon name="flash" size={12} color={theme.colors.aqua} />
             <Text style={styles.priorityPillText}>PARADA #1</Text>
           </View>
         </View>
@@ -207,12 +208,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   pickupBadge: {
-    backgroundColor: "#FEF3C7",
-    borderColor: "#FCD34D",
+    backgroundColor: theme.colors.warningSoft,
+    borderColor: theme.colors.warningSoft,
   },
   deliveryBadge: {
-    backgroundColor: "#DCFCE7",
-    borderColor: "#86EFAC",
+    backgroundColor: theme.colors.successSoft,
+    borderColor: theme.colors.successSoft,
   },
   stopKindText: {
     fontSize: 10,
@@ -227,15 +228,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 999,
-    backgroundColor: "#EFF6FF",
+    backgroundColor: theme.colors.infoSoft,
     borderWidth: 1,
-    borderColor: "#BFDBFE",
+    borderColor: theme.colors.border,
   },
   priorityPillText: {
     fontSize: 10,
     lineHeight: 14,
     fontWeight: "800",
-    color: "#1D4ED8",
+    color: theme.colors.aqua,
     letterSpacing: 0.3,
   },
   customerRow: {
@@ -246,7 +247,7 @@ const styles = StyleSheet.create({
   garmentSummary: {
     fontSize: 12,
     lineHeight: 17,
-    color: "#64748B",
+    color: theme.colors.muted,
     fontWeight: "600",
   },
   quickIconBtn: {
@@ -254,8 +255,8 @@ const styles = StyleSheet.create({
     height: 42,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#BFDBFE",
-    backgroundColor: "#EFF6FF",
+    borderColor: theme.colors.border,
+    backgroundColor: theme.colors.infoSoft,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -270,20 +271,20 @@ const styles = StyleSheet.create({
   sheetAddress: {
     fontSize: 13,
     lineHeight: 18,
-    color: "#64748B",
+    color: theme.colors.muted,
   },
   googleMapsBtn: {
     backgroundColor: contentColors.primary,
     borderRadius: 12,
   },
   wazeBtn: {
-    backgroundColor: "#F0F9FF",
-    borderColor: "#38BDF8",
+    backgroundColor: theme.colors.infoSoft,
+    borderColor: theme.colors.aqua,
     borderWidth: 1.5,
     borderRadius: 12,
   },
   wazeBtnText: {
-    color: "#0369A1",
+    color: theme.colors.primary,
     fontWeight: "700",
   },
 });
