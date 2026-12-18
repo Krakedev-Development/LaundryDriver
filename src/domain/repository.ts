@@ -241,6 +241,7 @@ export class LaundryRepository extends PlantOperations {
         if ((apiOrder.version ?? 0) >= (current.version ?? 0)) {
           current.status = apiOrder.status;
           current.version = apiOrder.version;
+          current.detailMissing = true;
         }
         continue;
       }

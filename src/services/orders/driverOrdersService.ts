@@ -1,3 +1,4 @@
+import { ApiError } from "../api/apiClient";
 import type {
   DeliveryInfo,
   FulfillmentPlan,
@@ -476,7 +477,8 @@ export const driverOrdersService = {
           try {
             const detail = await this.getOrder(summary.id, token);
             return mapBackendOrderToDomain(detail);
-          } catch {
+          } catch (error) {
+            if (error instanceof ApiError && [403, 404].includes(error.statusCode)) return null;
             if (attempt === 0) await new Promise((r) => setTimeout(r, 400));
           }
         }
@@ -484,7 +486,7 @@ export const driverOrdersService = {
       }),
     );
 
-    return detailedOrders;
+    return detailedOrders.filter((order): order is Order => order !== null);
   },
 
   async getRawAssignedOrders(
