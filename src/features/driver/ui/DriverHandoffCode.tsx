@@ -1,3 +1,4 @@
+import { theme } from "../../../design-system/tokens";
 import { useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import QRCode from "react-native-qrcode-svg";
@@ -143,7 +144,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: theme.colors.border,
   },
   code: {
     textAlign: "center",
@@ -151,7 +152,7 @@ const styles = StyleSheet.create({
     lineHeight: 40,
     fontWeight: "800",
     letterSpacing: 4,
-    color: "#0F172A",
+    color: theme.colors.text,
     fontVariant: ["tabular-nums"],
   },
 });

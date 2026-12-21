@@ -1,3 +1,4 @@
+import { theme } from "../../design-system/tokens";
 import { StyleSheet, Text, View } from "react-native";
 import { Page } from "../../components/Page";
 import {
@@ -50,7 +51,7 @@ export function DriverDeliveryConfirmScreen({
       <View style={styles.topHeader}>
         <Badge>{orderLabel(order)}</Badge>
         <View style={styles.stepPill}>
-          <Icon name="checkmark-done-outline" size={14} color="#166534" />
+          <Icon name="checkmark-done-outline" size={14} color={theme.colors.success} />
           <Text style={styles.stepPillText}>ENTREGA VERIFICADA</Text>
         </View>
       </View>
@@ -98,15 +99,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 999,
-    backgroundColor: "#DCFCE7",
+    backgroundColor: theme.colors.successSoft,
     borderWidth: 1,
-    borderColor: "#86EFAC",
+    borderColor: theme.colors.successSoft,
   },
   stepPillText: {
     fontSize: 10,
     lineHeight: 14,
     fontWeight: "800",
-    color: "#166534",
+    color: theme.colors.success,
     letterSpacing: 0.4,
   },
 });

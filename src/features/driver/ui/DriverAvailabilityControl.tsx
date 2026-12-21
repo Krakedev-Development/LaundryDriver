@@ -1,3 +1,4 @@
+import { theme } from "../../../design-system/tokens";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { contentColors } from "../../../components/ui";
@@ -18,10 +19,10 @@ import {
 import { AvailabilitySwitch } from "./AvailabilitySwitch";
 
 const TONE_COLOR: Record<AvailabilityTone, string> = {
-  available: "#10B981",
-  service: "#3578CB",
-  paused: "#D99B26",
-  offline: "#94A3B8",
+  available: theme.colors.success,
+  service: theme.colors.aqua,
+  paused: theme.colors.warning,
+  offline: theme.colors.disabled,
 };
 
 // Etapas en las que el chofer está haciendo el servicio (desde "Iniciar recorrido").

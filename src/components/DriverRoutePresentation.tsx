@@ -13,7 +13,7 @@ export function RouteMetadata({
 }) {
   return (
     <View style={routeStyles.metadata}>
-      <Icon name={icon} size={14} color="#64748B" />
+      <Icon name={icon} size={14} color={theme.colors.muted} />
       <View style={routeStyles.info}>{children}</View>
     </View>
   );
@@ -27,7 +27,7 @@ export const routeStyles = StyleSheet.create({
     gap: 12,
     borderWidth: 1,
     borderColor: theme.colors.border,
-    shadowColor: "#0F172A",
+    shadowColor: theme.colors.text,
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.05,
     shadowRadius: 8,
@@ -43,23 +43,23 @@ export const routeStyles = StyleSheet.create({
     justifyContent: "center",
   },
   info: { flex: 1, minWidth: 0, gap: 4 },
-  title: { fontSize: 15, lineHeight: 21, fontWeight: "800", color: "#0F172A" },
+  title: { fontSize: 15, lineHeight: 21, fontWeight: "800", color: theme.colors.text },
   section: {
     fontSize: 15,
     lineHeight: 21,
     fontWeight: "800",
-    color: "#1E293B",
+    color: theme.colors.text,
     marginTop: 6,
   },
-  caption: { fontSize: 13, lineHeight: 19, color: "#64748B" },
+  caption: { fontSize: 13, lineHeight: 19, color: theme.colors.muted },
   next: {
     backgroundColor: "#FFFFFF",
     borderRadius: 16,
     padding: 16,
     gap: 12,
     borderWidth: 1.5,
-    borderColor: "#BFDBFE",
-    shadowColor: "#143F73",
+    borderColor: theme.colors.border,
+    shadowColor: theme.colors.primary,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.1,
     shadowRadius: 14,
@@ -72,33 +72,33 @@ export const routeStyles = StyleSheet.create({
     justifyContent: "space-between",
     gap: 8,
   },
-  id: { fontSize: 14, lineHeight: 20, fontWeight: "800", color: "#143F73" },
+  id: { fontSize: 14, lineHeight: 20, fontWeight: "800", color: theme.colors.primary },
   customer: {
     fontSize: 17,
     lineHeight: 23,
     fontWeight: "800",
-    color: "#0F172A",
+    color: theme.colors.text,
   },
   metadata: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
-  address: { fontSize: 13, lineHeight: 19, color: "#334155", fontWeight: "500" },
+  address: { fontSize: 13, lineHeight: 19, color: theme.colors.text, fontWeight: "500" },
   time: {
     borderTopWidth: 1,
-    borderTopColor: "#F1F5F9",
+    borderTopColor: theme.colors.soft,
     paddingTop: 10,
     marginTop: 2,
   },
   secondary: {
     borderWidth: 1.2,
-    borderColor: "#CBD5E1",
+    borderColor: theme.colors.border,
     borderRadius: 12,
     backgroundColor: "#FFFFFF",
   },
   secondaryText: { fontSize: 13, lineHeight: 19, fontWeight: "700" },
   choice: {
     borderWidth: 1.5,
-    borderColor: "#E5E7EB",
+    borderColor: theme.colors.border,
     borderRadius: 10,
     backgroundColor: "#FFFFFF",
   },
-  selectedChoice: { borderColor: "#93C5FD", backgroundColor: "#EFF6FF" },
+  selectedChoice: { borderColor: theme.colors.focus, backgroundColor: theme.colors.infoSoft },
 });

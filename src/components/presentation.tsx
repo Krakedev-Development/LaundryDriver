@@ -232,11 +232,11 @@ export function SegmentedControl<T extends string>({
               justifyContent: "center",
               padding: appearance === "request" ? 12 : 6,
               borderWidth: appearance === "request" ? 1.5 : 0,
-              borderColor: value === o.value ? "#93C5FD" : "#E5E7EB",
+              borderColor: value === o.value ? theme.colors.focus : theme.colors.border,
               backgroundColor:
                 appearance === "request"
                   ? value === o.value
-                    ? "#EFF6FF"
+                    ? theme.colors.infoSoft
                     : "#FFFFFF"
                   : value === o.value
                     ? colors.surface
@@ -247,7 +247,7 @@ export function SegmentedControl<T extends string>({
               borderRadius: 8,
               padding: 8,
               borderWidth: 1.2,
-              borderColor: value === o.value ? colors.primary : "#E5E7EB",
+              borderColor: value === o.value ? colors.primary : theme.colors.border,
               backgroundColor: value === o.value ? colors.primary : "#FFFFFF",
             },
           ]}

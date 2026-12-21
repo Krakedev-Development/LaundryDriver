@@ -1,3 +1,4 @@
+import { theme } from "../../../design-system/tokens";
 import { StyleSheet, Text, View } from "react-native";
 import { Accordion } from "../../../components/presentation";
 import { Body, Card, contentColors } from "../../../components/ui";
@@ -41,9 +42,9 @@ const styles = StyleSheet.create({
     height: 22,
     paddingHorizontal: 6,
     borderRadius: 6,
-    backgroundColor: "#EFF6FF",
+    backgroundColor: theme.colors.infoSoft,
     borderWidth: 1,
-    borderColor: "#BFDBFE",
+    borderColor: theme.colors.border,
     alignItems: "center",
     justifyContent: "center",
   },

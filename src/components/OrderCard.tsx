@@ -1,3 +1,4 @@
+import { theme } from "../design-system/tokens";
 import { contentColors } from "../design-system/classic";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Body, Button, Card, Icon, Title, ui } from "./ui";
@@ -79,7 +80,7 @@ export function OrderCard({
                 <Text
                   style={[
                     styles.legPillText,
-                    { color: isPickup ? "#92400E" : "#166534" },
+                    { color: isPickup ? theme.colors.warning : theme.colors.success },
                   ]}
                 >
                   {isPickup ? "RECOGIDA" : "ENTREGA"}
@@ -92,7 +93,7 @@ export function OrderCard({
             style={ordersStyles.headerStatus}
           >
             {orders && <StatusChip status={order.status} />}
-            <Icon name="chevron-forward" size={18} color="#64748B" />
+            <Icon name="chevron-forward" size={18} color={theme.colors.muted} />
           </OrderMetadataContainer>
         </View>
         {!orders && <StatusChip status={order.status} />}
@@ -132,9 +133,9 @@ export function OrderCard({
               justifyContent: "space-between",
               borderTopWidth: 1,
               borderTopColor: orders
-                ? "#F1F5F9"
+                ? theme.colors.soft
                 : home
-                  ? "#BFDBFE"
+                  ? theme.colors.border
                   : contentColors.divider,
               paddingTop: 8,
               marginTop: 4,
@@ -142,7 +143,7 @@ export function OrderCard({
           ]}
         >
           <OrderMetadataContainer active={orders} style={ordersStyles.time}>
-            {orders && <Icon name="time-outline" size={13} color="#64748B" />}
+            {orders && <Icon name="time-outline" size={13} color={theme.colors.muted} />}
             <Body
               muted
               style={
@@ -220,12 +221,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   legPickup: {
-    backgroundColor: "#FEF3C7",
-    borderColor: "#FCD34D",
+    backgroundColor: theme.colors.warningSoft,
+    borderColor: theme.colors.warningSoft,
   },
   legDelivery: {
-    backgroundColor: "#DCFCE7",
-    borderColor: "#86EFAC",
+    backgroundColor: theme.colors.successSoft,
+    borderColor: theme.colors.successSoft,
   },
   legPillText: {
     fontSize: 9,
@@ -237,14 +238,14 @@ const styles = StyleSheet.create({
 
 const homeOrderStyles = StyleSheet.create({
   card: {
-    backgroundColor: "#EFF6FF",
+    backgroundColor: theme.colors.infoSoft,
     borderWidth: 1,
-    borderColor: "#BFDBFE",
+    borderColor: theme.colors.border,
     borderRadius: 12,
     shadowOpacity: 0,
     elevation: 0,
   },
-  title: { fontSize: 14, lineHeight: 20, fontWeight: "700", color: "#1D4ED8" },
+  title: { fontSize: 14, lineHeight: 20, fontWeight: "700", color: theme.colors.aqua },
   caption: { color: contentColors.primary, fontSize: 12, lineHeight: 18 },
   amount: { color: contentColors.primary, fontWeight: "700" },
 });

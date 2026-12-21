@@ -1,3 +1,4 @@
+import { theme } from "../../../design-system/tokens";
 import { View } from "react-native";
 import { Body, Button, Card, Title } from "../../../components/ui";
 import {
@@ -37,7 +38,7 @@ export function LocationNotice() {
   if (status === "granted" && background === "needs_permission")
     return (
       <Card
-        style={{ borderColor: "#FCD34D", backgroundColor: "#FFFBEB", gap: 8 }}
+        style={{ borderColor: theme.colors.warningSoft, backgroundColor: theme.colors.warningSoft, gap: 8 }}
       >
         <View
           testID="background_location_notice"
@@ -66,7 +67,7 @@ export function LocationNotice() {
   if (!copy) return null;
   return (
     <Card
-      style={{ borderColor: "#FCD34D", backgroundColor: "#FFFBEB", gap: 8 }}
+      style={{ borderColor: theme.colors.warningSoft, backgroundColor: theme.colors.warningSoft, gap: 8 }}
     >
       <View
         testID="location_notice"

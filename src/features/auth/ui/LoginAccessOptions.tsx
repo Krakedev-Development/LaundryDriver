@@ -2,7 +2,11 @@ import { Text, View } from "react-native";
 import { Button } from "../../../components/ui";
 import { loginStyles } from "../../../components/LoginPresentation";
 
-export function LoginAccessOptions({ onRegister }: { onRegister?: () => void }) {
+export function LoginAccessOptions({
+  onRegister,
+}: {
+  onRegister?: () => void;
+}) {
   return (
     <>
       {onRegister ? (

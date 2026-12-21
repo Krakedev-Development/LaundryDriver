@@ -1,3 +1,4 @@
+import { theme } from "../design-system/tokens";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { Icon, type IconName } from "./ui";
@@ -12,7 +13,7 @@ export function OrderMetadata({
 }) {
   return (
     <View style={ordersStyles.metadata}>
-      <Icon name={icon} size={14} color="#64748B" />
+      <Icon name={icon} size={14} color={theme.colors.muted} />
       <View style={ordersStyles.metadataText}>{children}</View>
     </View>
   );
@@ -23,11 +24,11 @@ export const ordersStyles = StyleSheet.create({
     fontSize: 18,
     lineHeight: 25,
     fontWeight: "800",
-    color: "#0F172A",
+    color: theme.colors.text,
   },
   filter: {
     borderRadius: 12,
-    borderColor: "#D6DFEA",
+    borderColor: theme.colors.border,
     backgroundColor: "#FFFFFF",
     paddingVertical: 12,
   },
@@ -36,8 +37,8 @@ export const ordersStyles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
-    shadowColor: "#0F172A",
+    borderColor: theme.colors.border,
+    shadowColor: theme.colors.text,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
     shadowRadius: 8,
@@ -56,11 +57,11 @@ export const ordersStyles = StyleSheet.create({
     flexWrap: "wrap",
     gap: 6,
   },
-  id: { fontSize: 13, lineHeight: 19, fontWeight: "800", color: "#143F73" },
+  id: { fontSize: 13, lineHeight: 19, fontWeight: "800", color: theme.colors.primary },
   metadata: { flexDirection: "row", alignItems: "flex-start", gap: 7 },
   metadataText: { flex: 1, minWidth: 0 },
-  mode: { fontSize: 15, lineHeight: 21, fontWeight: "700", color: "#0F172A" },
-  service: { fontSize: 13, lineHeight: 19, color: "#334155", fontWeight: "500" },
+  mode: { fontSize: 15, lineHeight: 21, fontWeight: "700", color: theme.colors.text },
+  service: { fontSize: 13, lineHeight: 19, color: theme.colors.text, fontWeight: "500" },
   footer: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -78,11 +79,11 @@ export const ordersStyles = StyleSheet.create({
   caption: {
     fontSize: 12,
     lineHeight: 18,
-    color: "#64748B",
+    color: theme.colors.muted,
     fontWeight: "600",
     flexShrink: 1,
   },
-  amount: { fontSize: 13, lineHeight: 18, fontWeight: "800", color: "#0F172A" },
-  trackAction: { borderColor: "#CBD5E1", borderRadius: 10, minHeight: 48 },
+  amount: { fontSize: 13, lineHeight: 18, fontWeight: "800", color: theme.colors.text },
+  trackAction: { borderColor: theme.colors.border, borderRadius: 10, minHeight: 48 },
   trackText: { fontSize: 13, lineHeight: 19, fontWeight: "700" },
 });

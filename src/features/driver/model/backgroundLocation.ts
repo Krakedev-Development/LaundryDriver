@@ -145,7 +145,7 @@ export async function syncBackgroundTracking(
         profile.name === "navigation"
           ? "Compartiendo tu ubicación con el cliente durante el servicio."
           : "Compartiendo tu ubicación con administración mientras estás disponible.",
-      notificationColor: "#143F73",
+      notificationColor: "#0D3E7C",
       killServiceOnDestroy: true,
     },
   });

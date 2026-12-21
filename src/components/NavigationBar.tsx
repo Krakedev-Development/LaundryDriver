@@ -25,7 +25,7 @@ export function NavigationBar({
       {tabs.map((tab) => {
         const selected = activeRoute === tab.route;
 
-        const ink = selected ? colors.primary : "#64748B";
+        const ink = selected ? colors.primary : colors.muted;
         return (
           <Pressable
             key={tab.route}
@@ -63,6 +63,12 @@ export function NavigationBar({
                 >
                   {tab.label}
                 </Text>
+                <View
+                  style={[
+                    styles.indicator,
+                    { opacity: selected ? 1 : 0 },
+                  ]}
+                />
               </>
             }
           </Pressable>
@@ -76,7 +82,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     backgroundColor: colors.surface,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: "#EEF1F4",
+    borderTopColor: colors.divider,
     shadowColor: colors.dark,
     shadowOffset: { width: 0, height: -2 },
     shadowOpacity: 0.04,
@@ -98,6 +104,12 @@ const styles = StyleSheet.create({
     lineHeight: 16,
     textAlign: "center",
     letterSpacing: 0.1,
+  },
+  indicator: {
+    width: 18,
+    height: 3,
+    borderRadius: 2,
+    backgroundColor: colors.lime,
   },
   primaryAction: {
     width: 48,

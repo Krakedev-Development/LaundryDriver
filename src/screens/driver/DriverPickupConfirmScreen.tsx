@@ -1,3 +1,4 @@
+import { theme } from "../../design-system/tokens";
 import { StyleSheet, Text, View } from "react-native";
 import { Page } from "../../components/Page";
 import {
@@ -95,20 +96,20 @@ export function DriverPickupConfirmScreen({
           style={[
             styles.stepPill,
             isCustodyHeld && {
-              backgroundColor: "#DCFCE7",
-              borderColor: "#86EFAC",
+              backgroundColor: theme.colors.successSoft,
+              borderColor: theme.colors.successSoft,
             },
           ]}
         >
           <Icon
             name={isCustodyHeld ? "checkmark-done-outline" : "cube-outline"}
             size={14}
-            color={isCustodyHeld ? "#166534" : "#92400E"}
+            color={isCustodyHeld ? theme.colors.success : theme.colors.warning}
           />
           <Text
             style={[
               styles.stepPillText,
-              isCustodyHeld && { color: "#166534" },
+              isCustodyHeld && { color: theme.colors.success },
             ]}
           >
             {isCustodyHeld
@@ -124,7 +125,7 @@ export function DriverPickupConfirmScreen({
             <Icon
               name="checkmark-done-circle"
               size={34}
-              color="#166534"
+              color={theme.colors.success}
             />
           </View>
           <Title style={styles.custodySuccessTitle}>
@@ -182,13 +183,13 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     backgroundColor: contentColors.warningSoft,
     borderWidth: 1,
-    borderColor: "#FCD34D",
+    borderColor: theme.colors.warningSoft,
   },
   stepPillText: {
     fontSize: 10,
     lineHeight: 14,
     fontWeight: "800",
-    color: "#92400E",
+    color: theme.colors.warning,
     letterSpacing: 0.4,
   },
   custodySuccessCard: {
@@ -196,15 +197,15 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     alignItems: "center",
     gap: 12,
-    backgroundColor: "#F0FDF4",
+    backgroundColor: theme.colors.successSoft,
     borderWidth: 1,
-    borderColor: "#BBF7D0",
+    borderColor: theme.colors.successSoft,
   },
   custodyIconWrap: {
     width: 60,
     height: 60,
     borderRadius: 30,
-    backgroundColor: "#DCFCE7",
+    backgroundColor: theme.colors.successSoft,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -212,7 +213,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     lineHeight: 24,
     fontWeight: "800",
-    color: "#166534",
+    color: theme.colors.success,
     textAlign: "center",
   },
   custodySuccessText: {
@@ -227,12 +228,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 8,
-    backgroundColor: "#E2E8F0",
+    backgroundColor: theme.colors.border,
   },
   facilityInfoText: {
     fontSize: 12,
     lineHeight: 16,
     fontWeight: "700",
-    color: "#0F172A",
+    color: theme.colors.text,
   },
 });
