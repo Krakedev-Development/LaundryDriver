@@ -1,3 +1,4 @@
+import { theme } from "../design-system/tokens";
 import { StatusChip } from "../components/presentation";
 import { StyleSheet, Text, View } from "react-native";
 import { Page } from "../components/Page";
@@ -237,13 +238,13 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   wazeBtn: {
-    backgroundColor: "#F0F9FF",
-    borderColor: "#38BDF8",
+    backgroundColor: theme.colors.infoSoft,
+    borderColor: theme.colors.aqua,
     borderWidth: 1.5,
     borderRadius: 12,
   },
   wazeBtnText: {
-    color: "#0369A1",
+    color: theme.colors.primary,
     fontWeight: "700",
   },
 });

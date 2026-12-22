@@ -1,3 +1,4 @@
+import { theme } from "../design-system/tokens";
 export const GUAYAQUIL_BASE = {
   latitude: -2.1894,
   longitude: -79.8891,
@@ -51,7 +52,7 @@ export function stopKindMeta(kind: StopKind) {
     return {
       label: "RECOGIDA",
       shortLabel: "Pickup",
-      color: "#F59E0B",
+      color: theme.colors.warning,
       ringBg: "rgba(245, 158, 11, 0.26)",
       icon: "cube" as const,
     };
@@ -60,16 +61,16 @@ export function stopKindMeta(kind: StopKind) {
     return {
       label: "PLANTA CENTRAL",
       shortLabel: "Planta",
-      color: "#38BDF8",
-      ringBg: "rgba(56, 189, 248, 0.26)",
+      color: theme.colors.aqua,
+      ringBg: "rgba(19, 111, 216, 0.26)",
       icon: "business" as const,
     };
   }
   return {
     label: "ENTREGA",
     shortLabel: "Delivery",
-    color: "#A5CD39",
-    ringBg: "rgba(165, 205, 57, 0.28)",
+    color: theme.colors.lime,
+    ringBg: "rgba(143, 207, 106, 0.28)",
     icon: "checkmark-done-circle" as const,
   };
 }

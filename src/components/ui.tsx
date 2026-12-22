@@ -1,6 +1,5 @@
 import React, { useRef, useState } from "react";
 import {
-  ActivityIndicator,
   Pressable,
   StyleSheet,
   Text,
@@ -20,6 +19,7 @@ import {
   type TactileKind,
 } from "../design-system/interaction";
 import { useFeedback } from "./overlay/OverlayContext";
+import { WasherMark } from "../design-system/motion/WasherMark";
 export const colors = chromeTheme.colors;
 export { contentColors };
 export const ui = StyleSheet.create({
@@ -44,8 +44,8 @@ export const ui = StyleSheet.create({
     flexWrap: "wrap",
   },
   chromeSubtitle: { color: colors.dark, ...chromeTheme.typography.section },
-  title: { color: "#111827", ...theme.typography.title },
-  subtitle: { color: "#111827", ...theme.typography.section },
+  title: { color: theme.colors.text, ...theme.typography.title },
+  subtitle: { color: theme.colors.text, ...theme.typography.section },
   text: { color: contentColors.text, ...theme.typography.body },
   muted: { color: contentColors.muted, ...theme.typography.secondary },
   input: {
@@ -228,7 +228,7 @@ export function Button({
       ]}
     >
       {busy ? (
-        <ActivityIndicator color={ink} />
+        <WasherMark size={22} washing />
       ) : (
         icon && <Icon name={icon} color={ink} size={19} />
       )}

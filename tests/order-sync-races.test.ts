@@ -77,3 +77,18 @@ test("la solicitud se muestra con el número SOL de la web, nunca con el id inte
   assert.equal(orderLabel({ id: ID_A }), "Solicitud");
   assert.equal(orderLabel({ id: "SOL-4587" }), "SOL-4587");
 });
+
+test('reprogramar actualiza el horario del mismo pedido y reintenta detalles incompletos', () => {
+  const h = driverHarness(); h.signIn();
+  const base = h.state.orders[0];
+  const id = '33333333-3333-4333-8333-333333333333';
+  const old = serverOrder(base, id, 1, 'DELIVERY_ASSIGNED');
+  h.run(repo => repo.syncAssignedOrders([old]));
+  h.run(repo => repo.syncAssignedOrders([{ ...old, version: 2, detailMissing: true }]));
+  assert.equal(h.state.orders.find(order => order.id === id)!.detailMissing, true);
+  const updated = { ...old, version: 3, delivery: { ...old.delivery, date: '2099-12-18', timeSlot: '14:00 - 16:00' } };
+  h.run(repo => repo.syncAssignedOrders([updated]));
+  assert.equal(h.state.orders.filter(order => order.id === id).length, 1);
+  assert.equal(h.state.orders.find(order => order.id === id)!.delivery.date, '2099-12-18');
+  assert.equal(h.state.orders.find(order => order.id === id)!.detailMissing, undefined);
+});

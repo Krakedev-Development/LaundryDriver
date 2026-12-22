@@ -3,12 +3,12 @@ import { contentTheme as theme } from "../../design-system/classic";
 import { Icon, type IconName } from "../ui";
 
 const tones = {
-  blue: { ink: "#3B82F6", background: "#EFF6FF" },
-  green: { ink: "#15803D", background: "#F0FDF4" },
+  blue: { ink: theme.colors.aqua, background: theme.colors.infoSoft },
+  green: { ink: theme.colors.success, background: theme.colors.successSoft },
   purple: { ink: "#7C3AED", background: "#F5F3FF" },
-  amber: { ink: "#B45309", background: "#FFFBEB" },
-  red: { ink: "#DC2626", background: "#FEF2F2" },
-  gray: { ink: "#6B7280", background: "#F3F4F6" },
+  amber: { ink: theme.colors.warning, background: theme.colors.warningSoft },
+  red: { ink: theme.colors.danger, background: theme.colors.dangerSoft },
+  gray: { ink: theme.colors.muted, background: theme.colors.divider },
 };
 export function ProfileRow({
   title,
@@ -48,7 +48,7 @@ export function ProfileRow({
         </Text>
         {subtitle ? <Text style={styles.balanceAmount}>{subtitle}</Text> : null}
       </View>
-      <Icon name="chevron-forward" size={16} color="#9CA3AF" />
+      <Icon name="chevron-forward" size={16} color={theme.colors.disabled} />
     </Pressable>
   );
 }
@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
     gap: 12,
     minHeight: 64,
   },
-  rowDivider: { borderBottomWidth: 1, borderBottomColor: "#F3F4F6" },
+  rowDivider: { borderBottomWidth: 1, borderBottomColor: theme.colors.divider },
   iconBox: {
     width: 36,
     height: 36,
@@ -73,13 +73,13 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 21,
     fontWeight: "500",
-    color: "#374151",
+    color: theme.colors.text,
   },
   balanceLabel: { fontSize: 12, lineHeight: 18, color: theme.colors.muted },
   balanceAmount: {
     fontSize: 20,
     lineHeight: 27,
     fontWeight: "700",
-    color: "#1D4ED8",
+    color: theme.colors.aqua,
   },
 });

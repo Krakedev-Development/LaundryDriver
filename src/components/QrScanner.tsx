@@ -1,3 +1,4 @@
+import { theme } from "../design-system/tokens";
 import { FullScreenOverlay } from "./overlay/OverlayPortal";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -106,7 +107,7 @@ export function QrScanner({ onScan }: { onScan(code: string): void }) {
                 <MaterialCommunityIcons
                   name="qrcode-scan"
                   size={20}
-                  color="#38BDF8"
+                  color={theme.colors.aqua}
                 />
               </View>
               <View style={{ flex: 1, gap: 2 }}>
@@ -173,7 +174,7 @@ export function QrScanner({ onScan }: { onScan(code: string): void }) {
                   <Ionicons
                     name={torch ? "flashlight" : "flashlight-outline"}
                     size={18}
-                    color={torch ? "#0F172A" : "#F8FAFC"}
+                    color={torch ? theme.colors.text : theme.colors.background}
                   />
                   <Text
                     style={[
@@ -201,7 +202,7 @@ export function QrScanner({ onScan }: { onScan(code: string): void }) {
                   <Ionicons
                     name="keypad-outline"
                     size={18}
-                    color={manualMode ? "#0F172A" : "#F8FAFC"}
+                    color={manualMode ? theme.colors.text : theme.colors.background}
                   />
                   <Text
                     style={[
@@ -225,7 +226,7 @@ export function QrScanner({ onScan }: { onScan(code: string): void }) {
                 <TextInput
                   accessibilityLabel="Código numérico de transferencia"
                   placeholder="Ej. 482910"
-                  placeholderTextColor="#94A3B8"
+                  placeholderTextColor={theme.colors.disabled}
                   keyboardType="number-pad"
                   value={manualCode}
                   onChangeText={setManualCode}
@@ -261,8 +262,8 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   hudBanner: {
-    backgroundColor: "#0F172A",
-    borderColor: "#1E293B",
+    backgroundColor: theme.colors.text,
+    borderColor: theme.colors.text,
     borderWidth: 1,
     borderRadius: 14,
     padding: 14,
@@ -276,9 +277,9 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 10,
-    backgroundColor: "rgba(56, 189, 248, 0.14)",
+    backgroundColor: "rgba(19, 111, 216, 0.14)",
     borderWidth: 1,
-    borderColor: "rgba(56, 189, 248, 0.35)",
+    borderColor: "rgba(91, 175, 249, 0.35)",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -286,21 +287,21 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 20,
     fontWeight: "700",
-    color: "#F8FAFC",
+    color: theme.colors.background,
   },
   hudSubtitle: {
     fontSize: 13,
     lineHeight: 18,
-    color: "#94A3B8",
+    color: theme.colors.disabled,
   },
   cameraFrame: {
     height: 340,
     width: "100%",
     borderRadius: 18,
     overflow: "hidden",
-    backgroundColor: "#090D16",
+    backgroundColor: theme.colors.text,
     borderWidth: 1.5,
-    borderColor: "#1E293B",
+    borderColor: theme.colors.text,
     position: "relative",
   },
   reticleLayer: {
@@ -314,7 +315,7 @@ const styles = StyleSheet.create({
     height: 228,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: "rgba(56, 189, 248, 0.28)",
+    borderColor: "rgba(91, 175, 249, 0.28)",
     backgroundColor: "rgba(15, 23, 42, 0.12)",
     position: "relative",
     overflow: "hidden",
@@ -323,7 +324,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     width: 28,
     height: 28,
-    borderColor: "#A5CD39",
+    borderColor: theme.colors.lime,
   },
   cornerTL: {
     top: 0,
@@ -359,8 +360,8 @@ const styles = StyleSheet.create({
     right: 10,
     height: 3,
     borderRadius: 2,
-    backgroundColor: "#A5CD39",
-    shadowColor: "#A5CD39",
+    backgroundColor: theme.colors.lime,
+    shadowColor: theme.colors.lime,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.9,
     shadowRadius: 8,
@@ -376,19 +377,19 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     backgroundColor: "rgba(15, 23, 42, 0.86)",
     borderWidth: 1,
-    borderColor: "rgba(56, 189, 248, 0.35)",
+    borderColor: "rgba(91, 175, 249, 0.35)",
   },
   reticleLiveDot: {
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: "#A5CD39",
+    backgroundColor: theme.colors.lime,
   },
   reticleCaptionText: {
     fontSize: 10,
     lineHeight: 14,
     fontWeight: "800",
-    color: "#E2E8F0",
+    color: theme.colors.border,
     letterSpacing: 0.6,
   },
   floatingControls: {
@@ -414,17 +415,17 @@ const styles = StyleSheet.create({
     borderColor: "rgba(148, 163, 184, 0.35)",
   },
   floatingBtnActive: {
-    backgroundColor: "#38BDF8",
-    borderColor: "#BAE6FD",
+    backgroundColor: theme.colors.aqua,
+    borderColor: theme.colors.border,
   },
   floatingBtnText: {
     fontSize: 12,
     lineHeight: 16,
     fontWeight: "700",
-    color: "#F8FAFC",
+    color: theme.colors.background,
   },
   floatingBtnTextActive: {
-    color: "#0F172A",
+    color: theme.colors.onPrimary,
   },
   manualCard: {
     gap: 10,
@@ -453,7 +454,7 @@ const styles = StyleSheet.create({
     fontSize: 17,
     fontWeight: "700",
     color: contentColors.text,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: theme.colors.background,
     letterSpacing: 1.5,
   },
 });

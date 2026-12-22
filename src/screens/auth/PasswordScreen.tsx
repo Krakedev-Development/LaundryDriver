@@ -11,9 +11,12 @@ import {
 } from "../../services/auth/authService";
 import { passwordHash } from "../../services/passwordHash";
 import { useApp } from "../../store/AppProvider";
+import { useReducedMotion } from "../../design-system/MotionProvider";
+import { logoutWithBubbles } from "../../design-system/motion/sessionActions";
 
 export function PasswordScreen({ forced = false }: { forced?: boolean }) {
   const { execute } = useApp();
+  const reduced = useReducedMotion();
   const a = useAction();
   const [current, setCurrent] = useState(""),
     [password, setPassword] = useState(""),
@@ -111,8 +114,10 @@ export function PasswordScreen({ forced = false }: { forced?: boolean }) {
             label="Cerrar sesión"
             secondary
             onPress={() => {
-              void authService.logout();
-              execute((r) => r.logout());
+              logoutWithBubbles(() => {
+                void authService.logout();
+                execute((r) => r.logout());
+              }, reduced);
             }}
           />
         )}
