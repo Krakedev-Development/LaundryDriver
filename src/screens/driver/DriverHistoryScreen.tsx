@@ -37,7 +37,7 @@ export function DriverHistoryScreen() {
         </View>
       </View>
       <SegmentedControl
-        appearance="classic"
+        appearance="request"
         value={filter}
         onChange={setFilter}
         options={["Hoy", "Esta semana", "Todos"].map((f) => ({
