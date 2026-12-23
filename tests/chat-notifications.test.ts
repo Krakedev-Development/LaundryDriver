@@ -3,7 +3,10 @@ import test from "node:test";
 import {
   chatRoleLabel,
   chatService,
+  chatThreadClosed,
   mergeChatMessages,
+  parseChatMessage,
+  resolveDriverChatOrderId,
   type ServerChatMessage,
 } from "../src/services/chat/chatService";
 import { notificationsService } from "../src/services/notifications/notificationsService";
@@ -62,6 +65,34 @@ test("driver chatService merges messages and calls /orders/:id/messages", async 
   } finally {
     globalThis.fetch = originalFetch;
   }
+});
+
+test("driver chat keeps the driver reply and resolves the order UUID", () => {
+  const driverReply = parseChatMessage({
+    id: "m-driver",
+    orderId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    senderId: "u-driver",
+    senderName: "Carlos",
+    senderRole: "DRIVER",
+    text: "Voy en camino",
+    createdAt: "2026-12-23T12:05:00.000Z",
+    orderNumber: 42,
+  });
+  assert.ok(driverReply);
+  assert.equal(driverReply?.senderRole, "DRIVER");
+  assert.equal(
+    mergeChatMessages([], [driverReply!]).map((m) => m.text)[0],
+    "Voy en camino",
+  );
+  assert.equal(chatThreadClosed("HEADING_TO_PICKUP"), false);
+  assert.equal(chatThreadClosed("COMPLETED"), true);
+  assert.equal(
+    resolveDriverChatOrderId("SOL-0042", [
+      { id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", number: 42 },
+    ]),
+    "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+  );
+  assert.equal(resolveDriverChatOrderId("sin-uuid", []), null);
 });
 
 test("driver notificationsService registers and unregisters Expo device token", async () => {
