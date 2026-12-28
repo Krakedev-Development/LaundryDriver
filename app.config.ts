@@ -3,6 +3,7 @@ import type { ConfigContext, ExpoConfig } from "expo/config";
 export default function configure({ config }: ConfigContext): ExpoConfig {
   const base: ExpoConfig = {
     ...config,
+    userInterfaceStyle: "light",
     name: config.name ?? "Laundry Driver",
     slug: config.slug ?? "LaundryDriver",
   };

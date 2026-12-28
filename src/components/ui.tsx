@@ -119,7 +119,7 @@ export function FeatherIcon({
 }) {
   return <Feather name={name} size={size} color={color} />;
 }
-export function TacticalIcon({
+export function SystemIcon({
   name,
   size = 20,
   color = colors.primary,
