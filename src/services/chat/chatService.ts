@@ -28,6 +28,63 @@ export function chatRoleLabel(role: ChatSenderRole | string): string {
   }
 }
 
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function chatThreadClosed(status?: string | null): boolean {
+  return status === "COMPLETED" || status === "CANCELLED";
+}
+
+// El chofer abre el chat con el UUID del pedido. Si llega el número visible, se resuelve
+// contra los pedidos ya sincronizados para no bloquear el envío.
+export function resolveDriverChatOrderId(
+  routeOrderId: string,
+  orders: ReadonlyArray<{ id: string; number?: number }>,
+): string | null {
+  const route = routeOrderId.trim();
+  if (UUID_RE.test(route)) return route;
+  const numeric = Number(route.replace(/^SOL-?/i, ""));
+  const match = orders.find(
+    (order) =>
+      order.id === route ||
+      (order.number != null &&
+        Number.isFinite(numeric) &&
+        order.number === numeric),
+  );
+  return match && UUID_RE.test(match.id) ? match.id : null;
+}
+
+export function parseChatMessage(raw: unknown): ServerChatMessage | null {
+  if (!raw || typeof raw !== "object") return null;
+  const row = raw as Record<string, unknown>;
+  if (typeof row.id !== "string" || !row.id) return null;
+  if (typeof row.orderId !== "string" || !row.orderId) return null;
+  if (typeof row.senderId !== "string" || !row.senderId) return null;
+  if (typeof row.text !== "string") return null;
+  const createdAt =
+    typeof row.createdAt === "string"
+      ? row.createdAt
+      : row.createdAt instanceof Date
+        ? row.createdAt.toISOString()
+        : null;
+  if (!createdAt) return null;
+  const senderRole =
+    typeof row.senderRole === "string" ? row.senderRole : "DRIVER";
+  const senderName =
+    typeof row.senderName === "string" && row.senderName
+      ? row.senderName
+      : senderRole;
+  return {
+    id: row.id,
+    orderId: row.orderId,
+    senderId: row.senderId,
+    senderName,
+    senderRole: senderRole as ChatSenderRole,
+    text: row.text,
+    createdAt,
+  };
+}
+
 export function mergeChatMessages(
   existing: ServerChatMessage[],
   incoming: ServerChatMessage[],
@@ -65,7 +122,10 @@ export async function listOrderMessages(
     `/orders/${encodeURIComponent(orderId)}/messages${qs ? `?${qs}` : ""}`,
     { accessToken },
   );
-  return Array.isArray(rows) ? rows : [];
+  if (!Array.isArray(rows)) return [];
+  return rows
+    .map((row) => parseChatMessage(row))
+    .filter((row): row is ServerChatMessage => row !== null);
 }
 
 export async function sendOrderMessage(
@@ -74,11 +134,15 @@ export async function sendOrderMessage(
   explicitToken?: string | null,
 ): Promise<ServerChatMessage> {
   const accessToken = await resolveAccessToken(explicitToken);
-  return apiClient.post<ServerChatMessage>(
-    `/orders/${encodeURIComponent(orderId)}/messages`,
-    { text: text.trim() },
-    { accessToken },
+  const created = parseChatMessage(
+    await apiClient.post<unknown>(
+      `/orders/${encodeURIComponent(orderId)}/messages`,
+      { text: text.trim() },
+      { accessToken },
+    ),
   );
+  if (!created) throw new Error("El servidor no confirmó el mensaje.");
+  return created;
 }
 
 export const chatService = {
@@ -86,4 +150,7 @@ export const chatService = {
   sendOrderMessage,
   mergeChatMessages,
   chatRoleLabel,
+  parseChatMessage,
+  resolveDriverChatOrderId,
+  chatThreadClosed,
 };

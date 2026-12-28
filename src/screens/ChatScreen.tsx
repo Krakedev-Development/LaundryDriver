@@ -1,4 +1,5 @@
 import { theme } from "../design-system/tokens";
+import { useIsFocused } from "@react-navigation/native";
 import { useReducedMotion } from "../design-system/MotionProvider";
 import { contentColors as colors } from "../components/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -6,28 +7,33 @@ import { FlatList, Text, View } from "react-native";
 import { Page } from "../components/Page";
 import { Body, Button, Empty, Field, Title } from "../components/ui";
 import { useApp } from "../store/AppProvider";
-import { visibleOrders } from "../domain/repository";
 import { orderLabel } from "../domain/models";
 import type { ScreenProps } from "../navigation/routes";
 import {
   chatRoleLabel,
   chatService,
+  chatThreadClosed,
+  parseChatMessage,
+  resolveDriverChatOrderId,
   type ServerChatMessage,
 } from "../services/chat/chatService";
 import { driverSocketService } from "../services/realtime/driverSocketService";
 
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const CHAT_POLL_MS = 4000;
 
 export function ChatScreen({ route }: ScreenProps<"Chat">) {
   const { state } = useApp();
+  const focused = useIsFocused();
   const routeOrderId = route.params.orderId;
-  const o = visibleOrders(state).find((item) => item.id === routeOrderId);
-  const apiOrderId = UUID_RE.test(routeOrderId)
-    ? routeOrderId
-    : o && UUID_RE.test(o.id)
-      ? o.id
-      : null;
+  const routeNumber = Number(routeOrderId.trim().replace(/^SOL-?/i, ""));
+  const o = state.orders.find(
+    (item) =>
+      item.id === routeOrderId ||
+      (item.number != null &&
+        Number.isFinite(routeNumber) &&
+        item.number === routeNumber),
+  );
+  const apiOrderId = resolveDriverChatOrderId(routeOrderId, state.orders);
 
   const [messages, setMessages] = useState<ServerChatMessage[]>([]);
   const [loading, setLoading] = useState(true);
@@ -37,26 +43,30 @@ export function ChatScreen({ route }: ScreenProps<"Chat">) {
   const list = useRef<FlatList>(null);
   const reduced = useReducedMotion();
 
-  const isClosed = o?.status === "COMPLETED" || o?.status === "CANCELLED";
+  const isClosed = chatThreadClosed(o?.status);
 
-  const loadHistory = useCallback(async () => {
+  const loadHistory = useCallback(async (silent = false) => {
     if (!apiOrderId) {
       setLoading(false);
       return;
     }
-    setLoading(true);
-    setError(null);
+    if (!silent) {
+      setLoading(true);
+      setError(null);
+    }
     try {
       const rows = await chatService.listOrderMessages(apiOrderId);
       setMessages((prev) => chatService.mergeChatMessages(prev, rows));
     } catch (err) {
-      setError(
-        err instanceof Error && err.message
-          ? err.message
-          : "No se pudieron cargar los mensajes.",
-      );
+      if (!silent) {
+        setError(
+          err instanceof Error && err.message
+            ? err.message
+            : "No se pudieron cargar los mensajes.",
+        );
+      }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [apiOrderId]);
 
@@ -74,7 +84,7 @@ export function ChatScreen({ route }: ScreenProps<"Chat">) {
       void loadHistory();
     };
     const onNewMessage = (raw: unknown) => {
-      const incoming = raw as ServerChatMessage | null;
+      const incoming = parseChatMessage(raw);
       if (!incoming || incoming.orderId !== apiOrderId) return;
       setMessages((prev) => chatService.mergeChatMessages(prev, [incoming]));
     };
@@ -87,6 +97,14 @@ export function ChatScreen({ route }: ScreenProps<"Chat">) {
       driverSocketService.unsubscribeOrder(apiOrderId);
     };
   }, [apiOrderId, loadHistory]);
+
+  useEffect(() => {
+    if (!apiOrderId || !focused || isClosed) return;
+    const timer = setInterval(() => {
+      void loadHistory(true);
+    }, CHAT_POLL_MS);
+    return () => clearInterval(timer);
+  }, [apiOrderId, focused, isClosed, loadHistory]);
 
   if (!apiOrderId) {
     return (
