@@ -111,7 +111,7 @@ export function QrScanner({ onScan }: { onScan(code: string): void }) {
                 />
               </View>
               <View style={{ flex: 1, gap: 2 }}>
-                <Text style={styles.hudTitle}>Visor Táctico de Custodia</Text>
+                <Text style={styles.hudTitle}>Escanear código de custodia</Text>
                 <Body style={styles.hudSubtitle}>
                   Enfoca el QR de esta solicitud o usa el teclado numérico.
                 </Body>
@@ -131,7 +131,7 @@ export function QrScanner({ onScan }: { onScan(code: string): void }) {
                 }}
               />
 
-              {/* Tactical Reticle Overlay */}
+              {/* Guía de encuadre del código */}
               <View style={styles.reticleLayer} pointerEvents="none">
                 <View style={styles.reticleBox}>
                   <View style={[styles.corner, styles.cornerTL]} />
@@ -154,7 +154,7 @@ export function QrScanner({ onScan }: { onScan(code: string): void }) {
                 </View>
               </View>
 
-              {/* Floating Tactical Controls (Torch + Keypad Toggle) */}
+              {/* Controles de cámara (Torch + Keypad Toggle) */}
               <View style={styles.floatingControls}>
                 <Pressable
                   accessibilityRole="button"
@@ -174,7 +174,9 @@ export function QrScanner({ onScan }: { onScan(code: string): void }) {
                   <Ionicons
                     name={torch ? "flashlight" : "flashlight-outline"}
                     size={18}
-                    color={torch ? theme.colors.text : theme.colors.background}
+                    color={
+                      torch ? theme.colors.onPrimary : theme.colors.primary
+                    }
                   />
                   <Text
                     style={[
@@ -202,7 +204,9 @@ export function QrScanner({ onScan }: { onScan(code: string): void }) {
                   <Ionicons
                     name="keypad-outline"
                     size={18}
-                    color={manualMode ? theme.colors.text : theme.colors.background}
+                    color={
+                      manualMode ? theme.colors.text : theme.colors.background
+                    }
                   />
                   <Text
                     style={[
@@ -262,8 +266,8 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   hudBanner: {
-    backgroundColor: theme.colors.text,
-    borderColor: theme.colors.text,
+    backgroundColor: theme.colors.surface,
+    borderColor: theme.colors.border,
     borderWidth: 1,
     borderRadius: 14,
     padding: 14,
@@ -287,7 +291,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 20,
     fontWeight: "700",
-    color: theme.colors.background,
+    color: theme.colors.primary,
   },
   hudSubtitle: {
     fontSize: 13,
@@ -299,16 +303,16 @@ const styles = StyleSheet.create({
     width: "100%",
     borderRadius: 18,
     overflow: "hidden",
-    backgroundColor: theme.colors.text,
+    backgroundColor: theme.colors.surface,
     borderWidth: 1.5,
-    borderColor: theme.colors.text,
+    borderColor: theme.colors.border,
     position: "relative",
   },
   reticleLayer: {
     ...StyleSheet.absoluteFill,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(9, 13, 22, 0.28)",
+    backgroundColor: "transparent",
   },
   reticleBox: {
     width: 228,
@@ -316,7 +320,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 1,
     borderColor: "rgba(91, 175, 249, 0.28)",
-    backgroundColor: "rgba(15, 23, 42, 0.12)",
+    backgroundColor: "rgba(255, 255, 255, 0.08)",
     position: "relative",
     overflow: "hidden",
   },
@@ -375,7 +379,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 999,
-    backgroundColor: "rgba(15, 23, 42, 0.86)",
+    backgroundColor: theme.colors.surface,
     borderWidth: 1,
     borderColor: "rgba(91, 175, 249, 0.35)",
   },
@@ -389,7 +393,7 @@ const styles = StyleSheet.create({
     fontSize: 10,
     lineHeight: 14,
     fontWeight: "800",
-    color: theme.colors.border,
+    color: theme.colors.primary,
     letterSpacing: 0.6,
   },
   floatingControls: {
@@ -410,7 +414,7 @@ const styles = StyleSheet.create({
     minHeight: 42,
     paddingHorizontal: 12,
     borderRadius: 12,
-    backgroundColor: "rgba(15, 23, 42, 0.88)",
+    backgroundColor: theme.colors.surface,
     borderWidth: 1,
     borderColor: "rgba(148, 163, 184, 0.35)",
   },
@@ -422,7 +426,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 16,
     fontWeight: "700",
-    color: theme.colors.background,
+    color: theme.colors.primary,
   },
   floatingBtnTextActive: {
     color: theme.colors.onPrimary,

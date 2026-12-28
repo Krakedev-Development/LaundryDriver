@@ -1,6 +1,7 @@
 import {
   createNavigationContainerRef,
   NavigationContainer,
+  DefaultTheme,
 } from "@react-navigation/native";
 import { useEffect } from "react";
 import { useApp } from "../store/AppProvider";
@@ -14,7 +15,10 @@ import { LoginScreen } from "../screens/auth/LoginScreen";
 import { PasswordScreen } from "../screens/auth/PasswordScreen";
 import { LiveLocationProvider } from "../features/driver/model/LiveLocation";
 import { driverSocketService } from "../services/realtime/driverSocketService";
-import { registerForPushNotificationsAsync, subscribeNotificationResponses } from "../services/notifications/pushRegistration";
+import {
+  registerForPushNotificationsAsync,
+  subscribeNotificationResponses,
+} from "../services/notifications/pushRegistration";
 import type { RootRoutes } from "./routes";
 
 export const navigationRef = createNavigationContainerRef<RootRoutes>();
@@ -62,6 +66,7 @@ export function AppNavigation() {
         : "DriverTabs";
   return (
     <NavigationContainer
+      theme={DefaultTheme}
       ref={navigationRef}
       key={session?.id + "-" + flow}
     >
