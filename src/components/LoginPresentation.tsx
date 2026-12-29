@@ -1,79 +1,115 @@
-import { Image, StyleSheet, View } from "react-native";
-import { contentTheme as theme } from "../design-system/classic";
+import { Image, StyleSheet, Text, View } from "react-native";
+import { contentTheme as baseTheme } from "../design-system/classic";
+import { Icon } from "./ui";
 
-/** Reference login presentation using the official Laundry assets. */
+// Same login palette as the client, scoped here to preserve the operational screens.
+export const loginColors = {
+  ...baseTheme.colors,
+  background: "#F8FAFC",
+  border: "#DFE2EE",
+  muted: "#434750",
+  surfaceLow: "#F1F5FA",
+  paleBlue: "#B9DEFF",
+  greenText: baseTheme.colors.pistachioText,
+};
+const theme = { ...baseTheme, colors: loginColors };
+
 export function LoginBrand() {
   return (
-    <View style={loginStyles.brand}>
+    <View style={loginStyles.hero}>
+      <View style={loginStyles.logoFrame}>
       <Image
-        source={require("../../assets/logo-laundry-lav.png")}
+        source={require("../../assets/logo-laundry-white.png")}
+        accessibilityLabel="Laundry Clean & Fresh"
         resizeMode="contain"
-        accessible={false}
-        style={loginStyles.brandMark}
-      />
-      <Image
-        source={require("../../assets/logo-laundry-name.png")}
-        resizeMode="contain"
-        accessible={false}
         style={loginStyles.logo}
       />
+      </View>
+      <View style={loginStyles.ecoBadge}>
+        <Icon name="car-outline" size={14} color={theme.colors.pistachio} />
+        <Text style={loginStyles.ecoText}>Acceso para conductores</Text>
+      </View>
+      <Text accessibilityRole="header" style={loginStyles.title}>Bienvenido de vuelta</Text>
+      <Text style={loginStyles.subtitle}>Gestiona tus recogidas y entregas con Laundry.</Text>
     </View>
   );
 }
 
 export const loginStyles = StyleSheet.create({
-  page: {
-    flexGrow: 1,
-    justifyContent: "center",
-    padding: 16,
-    paddingBottom: 24,
-    gap: 0,
-    backgroundColor: theme.colors.heroDark,
-  },
-  content: { width: "100%", maxWidth: 420, alignSelf: "center" },
-  brand: {
-    flexDirection: "row",
-    justifyContent: "center",
+  page: { flexGrow: 1, padding: 0, paddingBottom: 0, maxWidth: "100%", gap: 0 },
+  hero: {
     alignItems: "center",
-    gap: 8,
-    marginBottom: 16,
-    backgroundColor: "#FFFFFF",
-    alignSelf: "center",
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderRadius: 16,
+    backgroundColor: theme.colors.dark,
+    borderBottomLeftRadius: theme.radius.xl,
+    borderBottomRightRadius: theme.radius.xl,
+    paddingHorizontal: 20,
+    paddingTop: 40,
+    paddingBottom: 32,
   },
-  brandMark: { width: 40, height: 56 },
-  logo: { width: 180, height: 56 },
-  title: {
-    fontSize: 22,
-    lineHeight: 28,
-    fontWeight: "700",
-    color: theme.colors.text,
-    textAlign: "center",
-    marginBottom: 8,
+  logoFrame: { width: 164, height: 32, alignItems: "center", justifyContent: "center" },
+  logo: { width: 164, height: 48 },
+  ecoBadge: {
+    marginTop: 24,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    flexWrap: "wrap",
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: theme.radius.pill,
+    backgroundColor: theme.colors.primary,
   },
-  subtitle: { fontSize: 14, lineHeight: 20, textAlign: "center", marginBottom: 18, paddingHorizontal: 20, color: "#B9DEFF" },
+  ecoText: { ...theme.typography.caption, color: theme.colors.pistachio, textAlign: "center" },
+  title: { ...theme.typography.display, color: theme.colors.onPrimary, textAlign: "center", marginTop: 16 },
+  subtitle: { ...theme.typography.body, textAlign: "center", color: theme.colors.paleBlue, marginTop: 4 },
+  content: { width: "100%", maxWidth: 448, alignSelf: "center", paddingHorizontal: 16, paddingTop: 24 },
+  panels: { gap: 24 },
   form: {
-    padding: 14,
-    gap: 12,
-    borderRadius: 12,
+    padding: 16,
+    gap: 16,
+    borderRadius: theme.radius.xl,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
     backgroundColor: theme.colors.surface,
-    shadowOpacity: 0.08,
-    elevation: 2,
+    ...theme.shadow.subtle,
+    shadowOpacity: 0.03,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 1,
   },
-  input: { backgroundColor: theme.colors.infoSoft, borderRadius: 12, fontSize: 14 },
-  required: { fontSize: 11, color: theme.colors.muted, fontWeight: "600" },
-  submit: { borderRadius: 12, paddingVertical: 14, backgroundColor: theme.colors.primary, flexDirection: "row-reverse" },
-  forgot: { paddingHorizontal: 0, paddingVertical: 0, minHeight: 48, flexShrink: 1 },
-  forgotText: { fontSize: 11, lineHeight: 16, fontWeight: "600" },
-  register: { paddingHorizontal: 0, minHeight: 48 },
-  registerText: { fontSize: 14, lineHeight: 20, fontWeight: "700", color: theme.colors.text },
-  divider: { height: 1, backgroundColor: theme.colors.border, marginTop: 4, marginBottom: 14 },
-  registration: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 4 },
-  accountNotice: { fontSize: 14, lineHeight: 20, color: theme.colors.muted, textAlign: "center", paddingHorizontal: 8, marginTop: 4, marginBottom: 4 },
-  registrationPrompt: { fontSize: 14, color: theme.colors.text },
-  footer: { gap: 6, alignItems: "center", marginTop: 12 },
-  footerRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 },
-  footerText: { fontSize: 11, lineHeight: 16, color: theme.colors.muted, textAlign: "center", flexShrink: 1 },
+  input: { ...theme.typography.body, backgroundColor: theme.colors.surfaceLow, borderRadius: theme.radius.md, outlineWidth: 0 },
+  required: { ...theme.typography.caption, color: theme.colors.muted, letterSpacing: 0.4 },
+  submit: { minHeight: 48, borderRadius: theme.radius.md, flexDirection: "row-reverse" },
+  forgot: { paddingHorizontal: 0, paddingVertical: 0, minHeight: 24, flexShrink: 1, justifyContent: "center" },
+  forgotText: { ...theme.typography.caption, textAlign: "right" },
+  divider: { height: 1, backgroundColor: theme.colors.border, marginTop: 4 },
+  trust: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  trustText: { ...theme.typography.secondary, color: theme.colors.muted, flexShrink: 1, textAlign: "center" },
+  registration: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+    padding: 16,
+    borderRadius: theme.radius.lg,
+    backgroundColor: theme.colors.infoSoft,
+    borderWidth: 1,
+    borderColor: theme.colors.paleBlue,
+  },
+  registrationCopy: { flex: 1, minWidth: 0, gap: 2 },
+  accessNotice: {
+    padding: 16,
+    borderRadius: theme.radius.lg,
+    backgroundColor: theme.colors.infoSoft,
+    borderWidth: 1,
+    borderColor: theme.colors.paleBlue,
+  },
+  accountNotice: { ...theme.typography.secondary, color: theme.colors.muted },
+  registrationPrompt: { ...theme.typography.secondary, color: theme.colors.muted },
+  registrationTitle: { ...theme.typography.body, fontWeight: "700", color: theme.colors.text },
+  register: { minHeight: 44, paddingVertical: 6, paddingHorizontal: 14, borderRadius: theme.radius.md },
+  registerText: { ...theme.typography.caption, color: theme.colors.primary },
+  footer: { flexGrow: 1, justifyContent: "flex-end", paddingHorizontal: 24, paddingTop: 48, paddingBottom: 24 },
+  footerText: { ...theme.typography.caption, color: theme.colors.muted, textAlign: "center" },
 });
