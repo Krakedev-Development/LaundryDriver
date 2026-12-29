@@ -94,7 +94,7 @@ export function DriverAction({ order }: { order: Order }) {
       {order.status === "ARRIVED_FOR_PICKUP" && (
         <>
           <Button
-            label="Confirmar recogida de prendas"
+            label="Confirmar recogida"
             icon="cube-outline"
             haptic="medium"
             onPress={() =>

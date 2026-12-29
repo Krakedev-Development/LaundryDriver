@@ -1,7 +1,5 @@
 import { theme } from "../../../design-system/tokens";
-import { useState } from "react";
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
-import { BottomSheet } from "../../../components/overlay/OverlayPortal";
 import { StatusChip } from "../../../components/presentation";
 import {
   Body,
@@ -23,21 +21,14 @@ import {
   routeStyles,
 } from "../../../components/DriverRoutePresentation";
 import { tactile } from "../../../design-system/interaction";
-import {
-  openGoogleMapsDirections,
-  openWazeDirections,
-  resolveOrderNavigationTarget,
-} from "../../../services/navigation/externalMaps";
 import { DriverAction } from "./DriverAction";
 
 export function NextServiceCard({ order: next }: { order: Order }) {
-  const [navSheetVisible, setNavSheetVisible] = useState(false);
   const navigation = useLaundryNavigation();
   const isPickup = pickupStatuses.includes(next.status);
   const address = isPickup ? next.pickup.addressFull : next.delivery.addressFull;
   const timeSlot = isPickup ? next.pickup.timeSlot : next.delivery.timeSlot;
   const count = garmentCount(next);
-  const navTarget = resolveOrderNavigationTarget(next);
 
   return (
     <>
@@ -60,7 +51,11 @@ export function NextServiceCard({ order: next }: { order: Order }) {
                 { color: isPickup ? theme.colors.warning : theme.colors.success },
               ]}
             >
-              {isPickup ? "RECOGIDA PRIORITARIA" : "ENTREGA PROGRAMADA"}
+              {isPickup
+                ? next.priority
+                  ? "RECOGIDA PRIORITARIA"
+                  : "RECOGIDA"
+                : "ENTREGA"}
             </Text>
           </View>
           <View style={styles.priorityPill}>
@@ -80,7 +75,11 @@ export function NextServiceCard({ order: next }: { order: Order }) {
             <Text style={styles.garmentSummary}>
               {next.pricingModel === "PER_WEIGHT"
                 ? "Servicio por peso · Bolsa sellada"
-                : `${count} prendas registradas`}
+                : `${count} prendas registradas${
+                    next.items[0]?.serviceType
+                      ? ` · ${next.items[0].serviceType}`
+                      : ""
+                  }`}
             </Text>
           </View>
           {next.customerPhone ? (
@@ -101,10 +100,10 @@ export function NextServiceCard({ order: next }: { order: Order }) {
           ) : null}
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Abrir opciones de navegación"
+            accessibilityLabel="Abrir chat con el cliente"
             onPress={() => {
               tactile("light");
-              setNavSheetVisible(true);
+              navigation.navigate("Chat", { orderId: next.id });
             }}
             style={({ pressed }) => [
               styles.quickIconBtn,
@@ -112,80 +111,38 @@ export function NextServiceCard({ order: next }: { order: Order }) {
               { transform: [{ scale: pressed ? 0.94 : 1 }] },
             ]}
           >
-            <Icon name="navigate-outline" size={18} color="#FFFFFF" />
+            <Icon name="chatbubble-outline" size={18} color="#FFFFFF" />
           </Pressable>
         </View>
 
-        <RouteMetadata icon="location-outline">
-          <Body style={routeStyles.address}>{address}</Body>
-        </RouteMetadata>
-
-        <View style={routeStyles.time}>
+        <View style={styles.metaBox}>
+          <RouteMetadata icon="location-outline">
+            <Body style={routeStyles.address}>{address}</Body>
+          </RouteMetadata>
           <RouteMetadata icon="time-outline">
             <Body muted style={routeStyles.address}>
-              {timeSlot}
+              Ventana: {timeSlot}
             </Body>
           </RouteMetadata>
         </View>
 
         <DriverAction order={next} />
-
-        <Button
-          label="Ver detalle del siguiente servicio"
-          secondary
-          icon="document-text-outline"
-          style={routeStyles.secondary}
-          textStyle={routeStyles.secondaryText}
-          onPress={() =>
-            navigation.navigate("DriverServiceDetail", { orderId: next.id })
-          }
-        />
-        <Button
-          label="Abrir chat con el cliente"
-          secondary
-          icon="chatbubble-ellipses-outline"
-          style={routeStyles.secondary}
-          textStyle={routeStyles.secondaryText}
-          onPress={() => navigation.navigate("Chat", { orderId: next.id })}
-        />
-      </Card>
-
-      <BottomSheet
-        title="Opciones de navegación"
-        visible={navSheetVisible}
-        onClose={() => setNavSheetVisible(false)}
-      >
-        <View style={styles.sheetContent}>
-          <Body muted style={styles.sheetAddress}>
-            {address}
-          </Body>
+        {isPickup && next.status !== "ARRIVED_FOR_PICKUP" ? (
           <Button
-            label="Ir con Google Maps"
-            icon="navigate-outline"
-            haptic="medium"
-            style={styles.googleMapsBtn}
-            onPress={() => {
-              setNavSheetVisible(false);
-              void openGoogleMapsDirections(
-                navTarget.latitude,
-                navTarget.longitude,
-              );
-            }}
-          />
-          <Button
-            label="Ir con Waze"
+            label="Confirmar recogida"
             secondary
-            icon="compass-outline"
-            haptic="medium"
-            style={styles.wazeBtn}
-            textStyle={styles.wazeBtnText}
-            onPress={() => {
-              setNavSheetVisible(false);
-              void openWazeDirections(navTarget.latitude, navTarget.longitude);
-            }}
+            icon="cube-outline"
+            onPress={() =>
+              navigation.navigate(
+                next.status === "ARRIVED_FOR_PICKUP"
+                  ? "DriverPickupConfirm"
+                  : "DriverMap",
+                { orderId: next.id },
+              )
+            }
           />
-        </View>
-      </BottomSheet>
+        ) : null}
+      </Card>
     </>
   );
 }
@@ -243,6 +200,12 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
+  },
+  metaBox: {
+    gap: 8,
+    padding: 12,
+    borderRadius: 12,
+    backgroundColor: theme.colors.infoSoft,
   },
   garmentSummary: {
     fontSize: 12,

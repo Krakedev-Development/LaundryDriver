@@ -53,6 +53,7 @@ export function DriverPickupConfirmScreen({
 
   return (
     <Page
+      headerMeta={isCustodyHeld ? "LISTO" : "CUSTODIA"}
       footer={
         <>
           {isCustodyHeld ? (
@@ -125,7 +126,7 @@ export function DriverPickupConfirmScreen({
             <Icon
               name="checkmark-done-circle"
               size={34}
-              color={theme.colors.success}
+              color="#FFFFFF"
             />
           </View>
           <Title style={styles.custodySuccessTitle}>
@@ -197,15 +198,15 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     alignItems: "center",
     gap: 12,
-    backgroundColor: theme.colors.successSoft,
+    backgroundColor: theme.colors.greenSurface,
     borderWidth: 1,
-    borderColor: theme.colors.successSoft,
+    borderColor: theme.colors.greenSurfaceStrong,
   },
   custodyIconWrap: {
     width: 60,
     height: 60,
     borderRadius: 30,
-    backgroundColor: theme.colors.successSoft,
+    backgroundColor: theme.colors.success,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -213,7 +214,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     lineHeight: 24,
     fontWeight: "800",
-    color: theme.colors.success,
+    color: theme.colors.pistachioText,
     textAlign: "center",
   },
   custodySuccessText: {

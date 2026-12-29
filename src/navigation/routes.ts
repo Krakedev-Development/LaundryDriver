@@ -15,6 +15,7 @@ export type Routes = {
   DriverPickupConfirm: { orderId: string };
   DriverDeliveryConfirm: { orderId: string };
   DriverChangePassword: undefined;
+  DriverNotifications: undefined;
 };
 export type DriverTabRoutes = Pick<
   Routes,
@@ -40,4 +41,5 @@ export const titles: Record<keyof Routes, string> = {
   DriverPickupConfirm: "Confirmar recogida",
   DriverDeliveryConfirm: "Confirmar entrega",
   DriverChangePassword: "Cambiar contraseña",
+  DriverNotifications: "Notificaciones",
 };

@@ -21,9 +21,9 @@ export function OrderMetadata({
 
 export const ordersStyles = StyleSheet.create({
   screenTitle: {
-    fontSize: 18,
-    lineHeight: 25,
-    fontWeight: "800",
+    fontSize: 22,
+    lineHeight: 28,
+    fontWeight: "700",
     color: theme.colors.text,
   },
   filter: {

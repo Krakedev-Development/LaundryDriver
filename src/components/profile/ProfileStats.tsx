@@ -14,7 +14,17 @@ export function ProfileStats({
         <Fragment key={item.label}>
           {index > 0 && <View style={styles.divider} />}
           <View style={styles.stat}>
-            <Text style={styles.value}>{item.text}</Text>
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.75}
+              style={[
+                styles.value,
+                item.label === "Placa" && { color: theme.colors.pistachioText },
+              ]}
+            >
+              {item.text}
+            </Text>
             <Text style={styles.label}>{item.label}</Text>
           </View>
         </Fragment>
@@ -51,8 +61,8 @@ const styles = StyleSheet.create({
   },
   value: {
     maxWidth: "100%",
-    fontSize: 22,
-    lineHeight: 28,
+    fontSize: 18,
+    lineHeight: 24,
     fontWeight: "800",
     color: theme.colors.text,
     textAlign: "center",

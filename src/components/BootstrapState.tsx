@@ -3,13 +3,13 @@ import { Button, colors, ui } from "./ui";
 import { WasherMark } from "../design-system/motion/WasherMark";
 
 export function BootstrapState({
-  error,
+  error = null,
   reset,
   retry,
 }: {
-  error: string | null;
-  reset(): void;
-  retry(): void;
+  error?: string | null;
+  reset?(): void;
+  retry?(): void;
 }) {
   return (
     <View
@@ -25,12 +25,14 @@ export function BootstrapState({
       {error ? (
         <>
           <Text style={ui.error}>{error}</Text>
-          <Button label="Reintentar carga" onPress={retry} />
-          <Button
-            label="Restablecer datos locales"
-            secondary
-            onPress={reset}
-          />
+          {retry ? <Button label="Reintentar carga" onPress={retry} /> : null}
+          {reset ? (
+            <Button
+              label="Restablecer datos locales"
+              secondary
+              onPress={reset}
+            />
+          ) : null}
         </>
       ) : (
         <>

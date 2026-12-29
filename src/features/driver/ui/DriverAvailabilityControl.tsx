@@ -1,6 +1,7 @@
+import { fonts } from "../../../design-system/fonts";
 import { theme } from "../../../design-system/tokens";
 import { useEffect, useRef, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { contentColors } from "../../../components/ui";
 import { useFeedback } from "../../../components/overlay/OverlayContext";
 import { friendlyError, tactile } from "../../../design-system/interaction";
@@ -21,7 +22,7 @@ import { AvailabilitySwitch } from "./AvailabilitySwitch";
 const TONE_COLOR: Record<AvailabilityTone, string> = {
   available: theme.colors.success,
   service: theme.colors.aqua,
-  paused: theme.colors.warning,
+  paused: "#F5C16C",
   offline: theme.colors.disabled,
 };
 
@@ -60,7 +61,12 @@ function useLiveConnection(): boolean {
  * solo pide conectarse, desconectarse o reanudar con la acción existente y muestra lo que el
  * servidor confirma.
  */
-export function DriverAvailabilityControl() {
+export function DriverAvailabilityControl({
+  variant = "card",
+}: {
+  variant?: "card" | "hero";
+}) {
+  const hero = variant === "hero";
   const { state } = useApp();
   const { sendStatus } = useLiveLocation();
   const notify = useFeedback();
@@ -104,26 +110,42 @@ export function DriverAvailabilityControl() {
 
   const switchOn = pending ? pending !== "OFFLINE" : view.switchOn;
   const detail = pending ? availabilityPendingDetail(driver.operationalStatus, pending) : view.detail;
-  const staleNote = !online && !view.canResume ? "Sin conexión en vivo · puede estar desactualizado" : null;
+  const staleNote =
+    !online && driver.operationalStatus !== "BREAK"
+      ? "Sin conexión en vivo · puede estar desactualizado"
+      : null;
   const showFooter = Boolean(view.note);
+  const paused = view.tone === "paused";
 
   return (
-    <View style={styles.card} testID="driver-availability">
+    <View
+      style={[styles.card, hero && styles.heroCard]}
+      testID="driver-availability"
+    >
       <View style={styles.row}>
         <View style={styles.texts} accessibilityLiveRegion="polite">
           <View style={styles.labelRow}>
-            <View style={[styles.dot, { backgroundColor: color }]} />
-            <Text style={styles.label} numberOfLines={1}>
+            <View
+              style={[
+                styles.dot,
+                { backgroundColor: hero && view.tone === "available" ? theme.colors.pistachio : color },
+              ]}
+            />
+            <Text style={[styles.label, hero && styles.heroLabel]} numberOfLines={1}>
               {view.label}
             </Text>
           </View>
-          <Text style={styles.detail} numberOfLines={2}>
+          <Text
+            style={[styles.detail, hero && styles.heroDetail, hero && paused && styles.heroPausedDetail]}
+            numberOfLines={2}
+          >
             {detail}
           </Text>
         </View>
         <AvailabilitySwitch
           on={switchOn}
-          color={color}
+          color={hero ? (paused ? "#F5C16C" : theme.colors.pistachio) : color}
+          thumbColor={hero ? theme.colors.heroDark : "#FFFFFF"}
           locked={view.switchLocked}
           busy={pending !== null}
           accessibilityLabel={`Conexión. Estado: ${view.label}`}
@@ -134,30 +156,20 @@ export function DriverAvailabilityControl() {
 
       {showFooter && (
         <View style={styles.footer}>
-          <Text style={styles.note}>{view.note}</Text>
-          {view.canResume && (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Reanudar disponibilidad"
-              aria-disabled={pending !== null}
-              aria-busy={pending === "AVAILABLE"}
-              disabled={pending !== null}
-              hitSlop={{ top: 8, bottom: 8 }}
-              onPress={() => void request("AVAILABLE")}
-              style={({ pressed }) => [
-                styles.resume,
-                (pressed || pending !== null) && { opacity: 0.6 },
-              ]}
-            >
-              <Text style={styles.resumeText}>Reanudar</Text>
-            </Pressable>
-          )}
+          <Text style={[styles.note, hero && styles.heroDetail]}>{view.note}</Text>
         </View>
       )}
 
-      {staleNote && !error && <Text style={styles.stale}>{staleNote}</Text>}
+      {staleNote && !error && (
+        <Text style={[styles.stale, hero && { color: theme.colors.softBlue }]}>
+          {staleNote}
+        </Text>
+      )}
       {error && (
-        <Text style={styles.error} accessibilityRole="alert">
+        <Text
+          style={[styles.error, hero && { color: "#FECACA" }]}
+          accessibilityRole="alert"
+        >
           {error}
         </Text>
       )}
@@ -170,17 +182,24 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
     borderColor: contentColors.border,
-    borderRadius: 14,
+    borderRadius: 16,
     paddingHorizontal: 16,
     paddingVertical: 12,
     gap: 8,
   },
+  heroCard: {
+    backgroundColor: "rgba(255,255,255,0.10)",
+    borderColor: "rgba(255,255,255,0.15)",
+  },
+  heroLabel: { color: theme.colors.onHeroDark, fontFamily: fonts.display, fontSize: 16, lineHeight: 22, fontWeight: "700" },
+  heroDetail: { color: "#B9DEFF", fontFamily: fonts.body, fontSize: 12, lineHeight: 16 },
+  heroPausedDetail: { color: "#F5C16C" },
   row: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44 },
   texts: { flex: 1, gap: 2 },
   labelRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   dot: { width: 8, height: 8, borderRadius: 4 },
-  label: { fontSize: 14, lineHeight: 20, fontWeight: "600", color: contentColors.text },
-  detail: { fontSize: 13, lineHeight: 18, color: contentColors.muted, paddingLeft: 16 },
+  label: { fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 20, color: contentColors.text },
+  detail: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: contentColors.muted, paddingLeft: 16 },
   footer: {
     flexDirection: "row",
     alignItems: "center",
@@ -191,15 +210,6 @@ const styles = StyleSheet.create({
     paddingTop: 8,
   },
   note: { flex: 1, fontSize: 12, lineHeight: 18, color: contentColors.muted },
-  resume: {
-    minHeight: 32,
-    paddingHorizontal: 14,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: contentColors.border,
-    justifyContent: "center",
-  },
-  resumeText: { fontSize: 13, fontWeight: "700", color: contentColors.info },
   stale: { fontSize: 12, lineHeight: 18, color: contentColors.warning },
   error: { fontSize: 12, lineHeight: 18, fontWeight: "600", color: contentColors.danger },
 });

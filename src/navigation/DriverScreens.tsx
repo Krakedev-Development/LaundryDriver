@@ -1,6 +1,7 @@
 import { DriverMainTabs } from "../navigation/MainTabs";
 import { ChatScreen } from "../screens/ChatScreen";
 import { DriverMapScreen } from "../screens/DriverMapScreen";
+import { DriverNotificationsScreen } from "../screens/driver/DriverNotificationsScreen";
 import {
   DriverDeliveryConfirmScreen,
   DriverPickupConfirmScreen,
@@ -26,6 +27,10 @@ export function driverScreens() {
         component={DriverDeliveryConfirmScreen}
       />
       <Stack.Screen name="Chat" component={ChatScreen} />
+      <Stack.Screen
+        name="DriverNotifications"
+        component={DriverNotificationsScreen}
+      />
     </>
   );
 }

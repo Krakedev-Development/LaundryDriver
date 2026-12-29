@@ -21,7 +21,7 @@ export function LoginForm({
   const [email, setEmail] = useState(""),
     [password, setPassword] = useState("");
   return (
-    <Page backgroundColor={contentColors.background} contentContainerStyle={loginStyles.page}>
+    <Page backgroundColor={contentColors.heroDark} contentContainerStyle={loginStyles.page}>
       <View style={loginStyles.content}>
         <LoginBrand />
         <Body muted style={loginStyles.subtitle}>

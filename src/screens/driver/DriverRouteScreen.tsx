@@ -44,18 +44,25 @@ export function DriverRouteScreen() {
 
   // La ubicación real la envía LiveLocationProvider mientras haya sesión de chofer.
 
-  const orders = visibleOrders(state).filter(
-    (order) =>
-      pickupStatuses.includes(order.status) ||
-      deliveryStatuses.includes(order.status),
-  );
+  const orders = visibleOrders(state)
+    .filter(
+      (order) =>
+        pickupStatuses.includes(order.status) ||
+        deliveryStatuses.includes(order.status),
+    )
+    .sort((a, b) => {
+      if (a.priority !== b.priority) return a.priority ? -1 : 1;
+      const aPickup = pickupStatuses.includes(a.status);
+      const bPickup = pickupStatuses.includes(b.status);
+      const aKey = `${aPickup ? a.pickup.date : a.delivery.date} ${aPickup ? a.pickup.timeSlot : a.delivery.timeSlot}`;
+      const bKey = `${bPickup ? b.pickup.date : b.delivery.date} ${bPickup ? b.pickup.timeSlot : b.delivery.timeSlot}`;
+      return aKey.localeCompare(bKey);
+    });
   const next = orders[0];
   const remaining = orders.slice(1);
 
   return (
-    <Page>
-      {/* Disponibilidad justo bajo el encabezado, separada de la ruta. */}
-      <DriverAvailabilityControl />
+    <Page hero={<DriverAvailabilityControl variant="hero" />}>
       <LocationNotice />
       <RouteDayCard orders={orders} />
       <View style={styles.sectionHeaderRow}>
@@ -75,7 +82,7 @@ export function DriverRouteScreen() {
         >
           <Icon name="sync-outline" size={12} color={contentColors.primary} />
           <Text style={styles.syncText}>
-            {syncing ? "Sincronizando..." : "Actualizar"}
+            {syncing ? "Sincronizando..." : "Sincronizado"}
           </Text>
         </Pressable>
       </View>

@@ -29,7 +29,7 @@ test("en servicio: interruptor bloqueado y el código SOL real del recorrido", (
   assert.equal(availabilityView({ status: "ON_SERVICE" }).detail, "Recorrido en curso");
 });
 
-test("en pausa: hora real del corte, desconectar con el interruptor y Reanudar aparte", () => {
+test("en pausa: hora real del corte y el interruptor reanuda, sin texto extra", () => {
   const v = availabilityView({
     status: "BREAK",
     reason: "CONNECTION_LOST",
@@ -37,16 +37,11 @@ test("en pausa: hora real del corte, desconectar con el interruptor y Reanudar a
     clock,
   });
   assert.equal(v.label, "En pausa");
-  assert.equal(v.detail, "Sin conexión desde las 10:42");
-  assert.equal(v.switchOn, true);
-  assert.equal(v.toggleTo, "OFFLINE");
-  assert.equal(v.canResume, true);
-  assert.equal(v.note, "Comprueba tu conexión.");
-});
-
-test("Reanudar solo aparece en pausa", () => {
-  for (const status of ["AVAILABLE", "ON_SERVICE", "OFFLINE"] as const)
-    assert.equal(availabilityView({ status }).canResume, false);
+  assert.equal(v.detail, "Sin señal GPS desde las 10:42");
+  assert.equal(v.switchOn, false);
+  assert.equal(v.toggleTo, "AVAILABLE");
+  assert.equal(v.canResume, false);
+  assert.equal(v.note, null);
 });
 
 test("desconectado: interruptor apagado que conecta con un toque", () => {

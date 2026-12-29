@@ -19,6 +19,7 @@ const HIT_SLOP = { top: 10, bottom: 10, left: 4, right: 4 };
 export function AvailabilitySwitch({
   on,
   color,
+  thumbColor = "#FFFFFF",
   locked = false,
   busy = false,
   accessibilityLabel,
@@ -28,6 +29,7 @@ export function AvailabilitySwitch({
   on: boolean;
   /** Color del riel encendido (el del estado). */
   color: string;
+  thumbColor?: string;
   locked?: boolean;
   busy?: boolean;
   accessibilityLabel: string;
@@ -68,7 +70,12 @@ export function AvailabilitySwitch({
       style={({ pressed }) => [styles.press, pressed && !disabled && { opacity: 0.85 }]}
     >
       <Animated.View style={[styles.track, { backgroundColor: track }, locked && styles.locked]}>
-        <Animated.View style={[styles.thumb, { transform: [{ translateX }] }]}>
+        <Animated.View
+          style={[
+            styles.thumb,
+            { transform: [{ translateX }], backgroundColor: thumbColor },
+          ]}
+        >
           {busy ? (
             <ActivityIndicator size="small" color={color} style={styles.spinner} />
           ) : locked ? (

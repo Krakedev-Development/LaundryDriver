@@ -4,7 +4,7 @@ import {
   useSearch,
 } from "../../components/presentation";
 import { OrderList } from "../../components/OrderList";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Page } from "../../components/Page";
 import { Icon, Title, contentColors } from "../../components/ui";
@@ -13,12 +13,28 @@ import { visibleOrders } from "../../domain/repository";
 import { useLaundryNavigation } from "../../navigation/useLaundryNavigation";
 import { ordersStyles } from "../../components/OrdersPresentation";
 import { selectDriverHistory } from "../../entities/order/model/driverOrderSelectors";
+import { driverOrdersService } from "../../services/orders/driverOrdersService";
 
 export function DriverHistoryScreen() {
   const navigation = useLaundryNavigation();
-  const { state } = useApp();
+  const { state, execute } = useApp();
   const [filter, setFilter] = useState("Todos"),
     [search, setSearch] = useState("");
+  const loadHistory = useCallback(async () => {
+    try {
+      const fetchedAt = Date.now();
+      const assigned = await driverOrdersService.getAssignedOrders();
+      execute((repo) => {
+        repo.syncAssignedOrders(assigned);
+        repo.pruneUnassignedOrders(assigned.map((o) => o.id), fetchedAt);
+      });
+    } catch {
+      // Sin conexión se conserva el historial ya cargado.
+    }
+  }, [execute]);
+  useEffect(() => {
+    void loadHistory();
+  }, [loadHistory]);
   const query = useSearch(search);
   const orders = selectDriverHistory(visibleOrders(state), filter, query);
   return (
@@ -49,7 +65,7 @@ export function DriverHistoryScreen() {
         appearance="classic"
         value={search}
         onChange={setSearch}
-        placeholder="Buscar en historial"
+        placeholder="Buscar en historial..."
       />
       <OrderList
         appearance="orders"

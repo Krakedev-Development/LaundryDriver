@@ -92,13 +92,16 @@ export function DriverServicesScreen() {
       <SearchField
         value={search}
         onChange={setSearch}
-        placeholder="Buscar servicios"
+        placeholder="Buscar servicios por cliente o código..."
       />
       <OrderList
         appearance="orders"
         orders={orders}
         onDetail={(order) =>
           navigation.navigate("DriverServiceDetail", { orderId: order.id })
+        }
+        onNavigate={(order) =>
+          navigation.navigate("DriverMap", { orderId: order.id })
         }
         onClear={() => setSearch("")}
       />

@@ -75,13 +75,14 @@ export function availabilityView(input: {
       return {
         tone: "paused",
         label: "En pausa",
-        detail: since ? `Sin conexión desde las ${since}` : "Sin conexión",
-        note: "Comprueba tu conexión.",
-        switchOn: true,
+        detail: since ? `Sin señal GPS desde las ${since}` : "Sin señal GPS",
+        note: null,
+        // En el modelo, la pausa deja el interruptor apagado. Tocarlo reanuda.
+        switchOn: false,
         switchLocked: false,
-        toggleTo: "OFFLINE",
-        canResume: true,
-        accessibilityHint: "Desactiva para desconectarte o usa Reanudar",
+        toggleTo: "AVAILABLE",
+        canResume: false,
+        accessibilityHint: "Activa para reanudar y volver a recibir asignaciones",
       };
     }
     default:
