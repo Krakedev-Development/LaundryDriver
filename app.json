@@ -49,7 +49,15 @@
         }
       ],
       "expo-font",
-      "expo-notifications",
+      [
+        "expo-notifications",
+        {
+          "color": "#0D3E7C",
+          "defaultChannel": "assignments",
+          "enableRemoteNotifications": true,
+          "enableBackgroundRemoteNotifications": true
+        }
+      ],
       [
         "expo-location",
         {
