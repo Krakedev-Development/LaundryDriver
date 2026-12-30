@@ -138,7 +138,7 @@ test("driver pickup, plant, delivery, recipient and history form a complete rout
     .getByRole("button", { name: "Marcar llegada al domicilio", exact: true })
     .click();
   await page
-    .getByRole("button", { name: "Confirmar recogida de prendas", exact: true })
+    .getByRole("button", { name: "Confirmar recogida", exact: true })
     .click();
   await expect(
     page.getByRole("button", { name: "Confirmar recogida", exact: true }),
@@ -267,7 +267,7 @@ test("sin conexión, marcar la llegada no avanza y se explica por qué", async (
     page.getByRole("button", { name: "Marcar llegada al domicilio", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Confirmar recogida de prendas", exact: true }),
+    page.getByRole("button", { name: "Confirmar recogida", exact: true }),
   ).toHaveCount(0);
 });
 
@@ -309,7 +309,7 @@ test("la recogida exige el código del cliente y no avanza sin él", async ({ pa
   });
   await signedIn(page);
   await page.getByRole("button", { name: "Marcar llegada al domicilio", exact: true }).click();
-  await page.getByRole("button", { name: "Confirmar recogida de prendas", exact: true }).click();
+  await page.getByRole("button", { name: "Confirmar recogida", exact: true }).click();
   await page
     .getByRole("checkbox", { name: "Verifiqué las prendas con el cliente", exact: true })
     .click();
@@ -360,7 +360,7 @@ test("la recogida fallida exige motivo, se reporta al servidor y retira el servi
   await page.getByRole("button", { name: "Reportar recogida fallida", exact: true }).click();
   await expect.poll(() => reports.length).toBe(1);
   expect(reports[0].reason).toBe("Cliente ausente: Tocó el timbre 3 veces");
-  await expect(page.getByRole("button", { name: "Confirmar recogida de prendas", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Confirmar recogida", exact: true })).toHaveCount(0);
 });
 
 test("en planta el chofer muestra su código y avanza cuando la sede lo valida", async ({ page }) => {

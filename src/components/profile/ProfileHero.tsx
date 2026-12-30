@@ -1,7 +1,8 @@
 import React from "react";
-import { Image, StyleSheet, View } from "react-native";
-import { contentTheme as theme } from "../../design-system/classic";
-import { Body, Card, Title } from "../ui";
+import { StyleSheet, View } from "react-native";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { Body, Title } from "../ui";
+import { theme } from "../../design-system/tokens";
 
 export function ProfileHero({
   title,
@@ -13,47 +14,48 @@ export function ProfileHero({
   children: React.ReactNode;
 }) {
   return (
-    <Card style={styles.hero}>
+    <View style={styles.hero}>
       <View style={styles.logoCircle}>
-        <Image
-          source={require("../../../assets/logo-laundry-lav.png")}
-          resizeMode="contain"
-          accessible={false}
-          style={styles.logo}
+        <MaterialCommunityIcons
+          name="truck-outline"
+          size={28}
+          color={theme.colors.primary}
+          accessibilityElementsHidden
         />
       </View>
-      <Title style={styles.heroTitle}>{title}</Title>
-      <Body muted style={styles.heroEmail}>
-        {email}
-      </Body>
-      {children}
-    </Card>
+      <View style={styles.copy}>
+        <Title style={styles.heroTitle}>{title}</Title>
+        <Body style={styles.heroEmail}>{email}</Body>
+        {children}
+      </View>
+    </View>
   );
 }
 const styles = StyleSheet.create({
   hero: {
+    flexDirection: "row",
     alignItems: "center",
-    paddingVertical: 24,
-    gap: 8,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    borderRadius: 14,
+    gap: 14,
   },
   logoCircle: {
-    width: 96,
-    height: 96,
-    borderRadius: 48,
-    backgroundColor: theme.colors.soft,
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 3,
+    borderColor: theme.colors.pistachio,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 2,
   },
-  logo: { width: 72, height: 72 },
-  heroTitle: { fontSize: 20, lineHeight: 27, textAlign: "center" },
+  copy: { flex: 1, gap: 4 },
+  heroTitle: {
+    fontSize: 22,
+    lineHeight: 28,
+    color: theme.colors.onHeroDark,
+  },
   heroEmail: {
     fontSize: 13,
-    lineHeight: 19,
-    textAlign: "center",
-    maxWidth: "100%",
+    lineHeight: 18,
+    color: "#B9DEFF",
   },
 });

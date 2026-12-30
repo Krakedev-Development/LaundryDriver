@@ -11,7 +11,7 @@ export function decodeState(raw: string): AppState {
   if (
     !state ||
     state.version !== 1 ||
-    !state.driver?.id ||
+    !state.driver ||
     !Array.isArray(state.accounts) ||
     !Array.isArray(state.orders) ||
     !Array.isArray(state.customers) ||
@@ -24,6 +24,9 @@ export function decodeState(raw: string): AppState {
     (account) => account.role === "DRIVER",
   );
   if (state.session?.role !== "DRIVER") state.session = null;
+  state.driver.facilityPhone = state.driver.facilityPhone ?? "";
+  state.driver.openingHours = state.driver.openingHours ?? "";
+  state.driver.zoneName = state.driver.zoneName ?? "";
   if (
     state.session &&
     (state.session.id !== state.driver.id ||

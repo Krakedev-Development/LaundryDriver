@@ -78,7 +78,7 @@ export function QrScanner({ onScan }: { onScan(code: string): void }) {
     <>
       {a.feedback}
       <Button
-        label="Escanear QR de transferencia"
+        label="Escanear QR del cliente"
         secondary
         icon="qr-code-outline"
         busy={a.busy}

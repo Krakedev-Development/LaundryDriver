@@ -1,10 +1,12 @@
 import { LoginAccessOptions } from "./LoginAccessOptions";
 import { useState, type ReactNode } from "react";
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { Page } from "../../../components/Page";
-import { contentColors, Body, Button, Card, Field, useAction } from "../../../components/ui";
-import { LoginBrand, loginStyles } from "../../../components/LoginPresentation";
+import { Button, Card, Field, useAction } from "../../../components/ui";
+import { LoginBrand, loginColors, loginStyles } from "../../../components/LoginPresentation";
 import { passwordHash } from "../../../services/passwordHash";
+import { MotionSection } from "../../../design-system/MotionProvider";
+import { tactile } from "../../../design-system/interaction";
 export function LoginForm({
   onLogin,
   onRegister,
@@ -21,17 +23,18 @@ export function LoginForm({
   const [email, setEmail] = useState(""),
     [password, setPassword] = useState("");
   return (
-    <Page backgroundColor={contentColors.background} contentContainerStyle={loginStyles.page}>
+    <Page backgroundColor={loginColors.background} contentContainerStyle={loginStyles.page}>
+      <LoginBrand />
       <View style={loginStyles.content}>
-        <LoginBrand />
-        <Body muted style={loginStyles.subtitle}>
-          Tu ropa siempre limpia, fresca y natural.
-        </Body>
+        <MotionSection>
+        <View style={loginStyles.panels}>
         <Card style={loginStyles.form}>
           <Field
             label="Correo electrónico"
             autoCapitalize="none"
             keyboardType="email-address"
+            autoComplete="email"
+            textContentType="emailAddress"
             value={email}
             onChangeText={setEmail}
             testID="login_email_input"
@@ -42,27 +45,32 @@ export function LoginForm({
           <Field
             label="Contraseña"
             secureTextEntry
+            autoCapitalize="none"
+            autoComplete="current-password"
+            textContentType="password"
             value={password}
             onChangeText={setPassword}
             testID="login_password_input"
             leadingIcon="lock-closed-outline"
             style={loginStyles.input}
             labelAccessory={
-              <Button
-                label="¿Olvidaste tu contraseña?"
-                variant="ghost"
-                style={loginStyles.forgot}
-                textStyle={loginStyles.forgotText}
+              <Pressable
+                accessibilityRole="button"
+                hitSlop={10}
+                style={({ pressed }) => [loginStyles.forgot, pressed && { opacity: 0.8 }]}
                 testID="login_forgot_password"
-                onPress={() =>
+                onPress={() => {
+                  tactile("selection");
                   onForgotPassword
                     ? onForgotPassword()
                     : a.run(
                         () => {},
                         "Para recuperar el acceso, contacta a soporte@laundryfresh.com.",
-                      )
-                }
-              />
+                      );
+                }}
+              >
+                <Text style={[loginStyles.forgotText, { color: loginColors.primary }]}>¿Olvidaste tu contraseña?</Text>
+              </Pressable>
             }
           />
           {a.feedback}
@@ -80,10 +88,14 @@ export function LoginForm({
               });
             }}
           />
-          <View style={loginStyles.divider} />
-          {notice}
         </Card>
+        {notice ? <View style={loginStyles.accessNotice}>{notice}</View> : null}
         <LoginAccessOptions onRegister={onRegister} />
+        </View>
+        </MotionSection>
+      </View>
+      <View style={loginStyles.footer}>
+        <Text style={loginStyles.footerText}>CFL Laundry Clean & Fresh · Cuidado experto de tus prendas</Text>
       </View>
     </Page>
   );

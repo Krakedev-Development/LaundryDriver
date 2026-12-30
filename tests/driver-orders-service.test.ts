@@ -135,7 +135,7 @@ test("driverOrdersService connects route and transitions to the backend API", as
       const body = init?.body ? JSON.parse(String(init.body)) : undefined;
       requests.push({ url, method, headers, body });
 
-      if (url.endsWith("/orders") && method === "GET") {
+      if ((url.endsWith("/orders") || url.includes("/orders?")) && method === "GET") {
         assert.equal(headers.Authorization, "Bearer driver-access-token-123");
         return new Response(
           JSON.stringify({

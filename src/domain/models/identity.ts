@@ -37,7 +37,9 @@ export interface Driver {
   vehicleColor: string;
   vehiclePlate: string;
   facilityName: string;
+  facilityPhone: string;
   zoneName: string;
+  openingHours: string;
   mustChangePassword: boolean;
   currentLat: number;
   currentLng: number;

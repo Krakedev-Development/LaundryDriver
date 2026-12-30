@@ -34,6 +34,7 @@ export function DriverDeliveryConfirmScreen({
     );
   return (
     <Page
+      headerMeta={orderLabel(order)}
       footer={
         <>
           <Button

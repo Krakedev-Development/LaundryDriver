@@ -6,12 +6,14 @@ export function OrderList({
   orders,
   onDetail,
   onTrack,
+  onNavigate,
   onClear,
   appearance = "default",
 }: {
   orders: Order[];
   onDetail(order: Order): void;
   onTrack?(order: Order): void;
+  onNavigate?(order: Order): void;
   onClear?(): void;
   appearance?: "default" | "orders";
 }) {
@@ -25,6 +27,7 @@ export function OrderList({
           appearance={appearance}
           onDetail={() => onDetail(item)}
           onTrack={onTrack ? () => onTrack(item) : undefined}
+          onNavigate={onNavigate ? () => onNavigate(item) : undefined}
         />
       )}
       ItemSeparatorComponent={() => <View style={{ height: 12 }} />}

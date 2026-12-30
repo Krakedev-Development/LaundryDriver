@@ -27,7 +27,7 @@ export function ProfileDetail({
 const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
-    alignItems: "center",
+    alignItems: "flex-start",
     padding: 14,
     gap: 12,
     minHeight: 64,
@@ -39,19 +39,23 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     alignItems: "center",
     justifyContent: "center",
+    marginTop: 1,
   },
   detailLabel: {
-    flex: 1,
+    width: 92,
     fontSize: 13,
     lineHeight: 19,
     fontWeight: "600",
     color: theme.colors.muted,
+    paddingTop: 6,
   },
   detailValue: {
-    flex: 1.3,
+    flex: 1,
+    minWidth: 0,
     fontSize: 13,
     lineHeight: 19,
     fontWeight: "700",
     textAlign: "right",
+    paddingTop: 6,
   },
 });

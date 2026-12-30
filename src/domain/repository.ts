@@ -7,7 +7,6 @@ import {
   type Order,
   type OrderStatus,
 } from "./models";
-import { terminalStatuses } from "./models/statuses";
 import { PlantOperations } from "./operations/PlantOperations";
 
 // Los pedidos que vienen del servidor tienen id UUID; los de prueba no.
@@ -210,6 +209,48 @@ export class LaundryRepository extends PlantOperations {
     this.state.driver.statusChangedAt = changedAt;
   }
 
+  /** Perfil real del chofer: vehículo, placa, zona, sede y entregas del día. */
+  syncDriverProfileFromServer(profile: {
+    status: OperationalStatus;
+    statusReason?: Driver["statusReason"];
+    statusChangedAt?: string | null;
+    vehicle?: string | null;
+    plate?: string | null;
+    facilityName?: string | null;
+    facilityPhone?: string | null;
+    zoneName?: string | null;
+    openingHours?: string | null;
+    completedDeliveriesToday?: number;
+    latitude?: number | null;
+    longitude?: number | null;
+    phone?: string | null;
+  }): void {
+    this.syncDriverStatusFromServer(
+      profile.status,
+      profile.statusReason ?? null,
+      profile.statusChangedAt ?? null,
+    );
+    if (profile.vehicle?.trim()) this.state.driver.vehicleModel = profile.vehicle.trim();
+    if (profile.plate?.trim()) this.state.driver.vehiclePlate = profile.plate.trim();
+    if (profile.facilityName?.trim())
+      this.state.driver.facilityName = profile.facilityName.trim();
+    if (profile.facilityPhone?.trim())
+      this.state.driver.facilityPhone = profile.facilityPhone.trim();
+    if (profile.zoneName?.trim()) this.state.driver.zoneName = profile.zoneName.trim();
+    if (profile.openingHours?.trim())
+      this.state.driver.openingHours = profile.openingHours.trim();
+    if (typeof profile.completedDeliveriesToday === "number")
+      this.state.driver.completedDeliveriesCount = profile.completedDeliveriesToday;
+    if (profile.phone?.trim()) this.state.driver.phone = profile.phone.trim();
+    if (
+      typeof profile.latitude === "number" &&
+      typeof profile.longitude === "number"
+    ) {
+      this.state.driver.currentLat = profile.latitude;
+      this.state.driver.currentLng = profile.longitude;
+    }
+  }
+
   setDriverLocation(latitude: number, longitude: number): void {
     if (this.state.session?.role !== "DRIVER")
       throw Error("Se requiere sesión de chofer.");
@@ -283,8 +324,7 @@ export class LaundryRepository extends PlantOperations {
       (o) =>
         keep.has(o.id) ||
         (fetchedAt !== undefined && (lastSyncedAt.get(o.id) ?? 0) > fetchedAt) ||
-        !SERVER_ID.test(o.id) ||
-        terminalStatuses.includes(o.status),
+        !SERVER_ID.test(o.id),
     );
   }
 

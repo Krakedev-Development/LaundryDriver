@@ -19,11 +19,13 @@ export function OrderCard({
   order,
   onDetail,
   onTrack,
+  onNavigate,
   appearance = "default",
 }: {
   order: Order;
   onDetail(): void;
   onTrack?(): void;
+  onNavigate?(): void;
   appearance?: "default" | "home" | "orders";
 }) {
   const home = appearance === "home";
@@ -176,6 +178,30 @@ export function OrderCard({
           />
         </View>
       )}
+      {orders && onNavigate ? (
+        <View
+          style={{
+            flexDirection: "row",
+            gap: 10,
+            paddingHorizontal: 12,
+            paddingBottom: 12,
+          }}
+        >
+          <Button
+            label="Navegar"
+            icon="navigate-outline"
+            secondary
+            style={{ flex: 1 }}
+            onPress={onNavigate}
+          />
+          <Button
+            label={isPickup ? "Recoger" : "Entregar"}
+            icon="checkmark-circle-outline"
+            style={{ flex: 1 }}
+            onPress={onDetail}
+          />
+        </View>
+      ) : null}
     </Card>
   );
 }

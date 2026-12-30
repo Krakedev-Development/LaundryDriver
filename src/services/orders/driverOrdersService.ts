@@ -24,6 +24,7 @@ export interface BackendOrderSummary {
   id: string;
   number: number;
   status: string;
+  priority?: boolean;
   mode: "HOME_HOME" | "HOME_STORE";
   facilityId: string;
   paymentStatus: string;
@@ -153,6 +154,11 @@ export interface BackendDriverProfile {
   id: string;
   userId: string;
   facilityId: string | null;
+  facilityName?: string | null;
+  facilityPhone?: string | null;
+  zoneName?: string | null;
+  openingHours?: string | null;
+  completedDeliveriesToday?: number;
   vehicle: string | null;
   plate: string | null;
   status: "AVAILABLE" | "ON_SERVICE" | "BREAK" | "OFFLINE";
@@ -162,6 +168,7 @@ export interface BackendDriverProfile {
   latitude: number | null;
   longitude: number | null;
   locationAt: string | null;
+  phone?: string | null;
   user?: {
     name: string;
     email: string;
@@ -318,7 +325,11 @@ export function mapBackendOrderToDomain(
     date: outboundDomainLeg.scheduledDate,
     timeSlot: outboundDomainLeg.timeSlotText,
     deliveredAt: ["DELIVERED", "COMPLETED"].includes(raw.status)
-      ? raw.createdAt
+      ? ("events" in raw &&
+          raw.events?.find((event) =>
+            ["DELIVERED", "COMPLETED"].includes(event.status),
+          )?.createdAt) ||
+        raw.createdAt
       : undefined,
   };
 
@@ -415,7 +426,7 @@ export function mapBackendOrderToDomain(
     customerName: ("customerName" in raw && raw.customerName) || "Cliente",
     customerPhone: ("customerPhone" in raw && raw.customerPhone) || "",
     status: (raw.status as OrderStatus) ?? "PICKUP_ASSIGNED",
-    priority: false,
+    priority: "priority" in raw ? Boolean(raw.priority) : false,
     items: domainItems,
     extras: domainExtras,
     pricing,
@@ -450,7 +461,7 @@ export const driverOrdersService = {
     const searchParams = new URLSearchParams();
     if (query?.status) searchParams.set("status", query.status);
     if (query?.page) searchParams.set("page", String(query.page));
-    if (query?.pageSize) searchParams.set("pageSize", String(query.pageSize));
+    searchParams.set("pageSize", String(query?.pageSize ?? 100));
 
     const qs = searchParams.toString();
     const endpoint = `/orders${qs ? `?${qs}` : ""}`;

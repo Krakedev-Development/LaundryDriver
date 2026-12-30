@@ -29,7 +29,8 @@ export const ui = StyleSheet.create({
     padding: theme.spacing.md,
     ...theme.shadow.subtle,
     gap: theme.spacing.sm,
-    borderColor: contentColors.border,
+    borderWidth: 1,
+    borderColor: contentColors.divider,
   },
   row: {
     flexDirection: "row",
@@ -43,7 +44,7 @@ export const ui = StyleSheet.create({
     gap: chromeTheme.spacing.sm,
     flexWrap: "wrap",
   },
-  chromeSubtitle: { color: colors.dark, ...chromeTheme.typography.section },
+  chromeSubtitle: { color: colors.onHeroDark, ...chromeTheme.typography.section },
   title: { color: theme.colors.text, ...theme.typography.title },
   subtitle: { color: theme.colors.text, ...theme.typography.section },
   text: { color: contentColors.text, ...theme.typography.body },
@@ -51,13 +52,13 @@ export const ui = StyleSheet.create({
   input: {
     borderWidth: 1,
     borderColor: contentColors.border,
-    backgroundColor: contentColors.surface,
-    borderRadius: theme.radius.sm,
+    backgroundColor: contentColors.coolSurface,
+    borderRadius: theme.radius.md,
     paddingHorizontal: 12,
     paddingVertical: 12,
     color: contentColors.text,
     minHeight: theme.layout.button,
-    fontSize: 16,
+    fontSize: 15,
   },
   action: {
     backgroundColor: contentColors.primary,
@@ -213,7 +214,11 @@ export function Button({
               ? contentColors.transparent
               : contentColors.surface,
         },
-        kind === "secondary" && ui.outline,
+        kind === "secondary" && {
+          ...ui.outline,
+          backgroundColor: contentColors.coolSurface,
+          borderColor: contentColors.vividBlue,
+        },
         kind === "danger" && { backgroundColor: contentColors.danger },
         {
           opacity:

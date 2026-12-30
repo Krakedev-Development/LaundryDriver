@@ -3,7 +3,8 @@ import {
   NavigationContainer,
   DefaultTheme,
 } from "@react-navigation/native";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
+import { AppState } from "react-native";
 import { useApp } from "../store/AppProvider";
 import { colors } from "../components/ui";
 import { useReducedMotion } from "../design-system/MotionProvider";
@@ -17,8 +18,10 @@ import { LiveLocationProvider } from "../features/driver/model/LiveLocation";
 import { driverSocketService } from "../services/realtime/driverSocketService";
 import {
   registerForPushNotificationsAsync,
+  presentRealtimeNotification,
   subscribeNotificationResponses,
 } from "../services/notifications/pushRegistration";
+import { createNotificationOpenQueue, type PushNotificationData } from "../services/notifications/nativeNotificationPolicy";
 import type { RootRoutes } from "./routes";
 
 export const navigationRef = createNavigationContainerRef<RootRoutes>();
@@ -36,6 +39,15 @@ export function AppNavigation() {
       ? "password"
       : "driver";
 
+  const notificationQueue = useMemo(() => createNotificationOpenQueue<PushNotificationData>(
+    () => navigationRef.isReady(),
+    data => {
+      if (!data.orderId) { navigationRef.navigate("DriverNotifications"); return; }
+      if (data.type === "CHAT") navigationRef.navigate("Chat", { orderId: data.orderId });
+      else navigationRef.navigate("DriverServiceDetail", { orderId: data.orderId });
+    },
+  ), []);
+
   useEffect(() => {
     if (!ready || flow !== "driver") {
       if (!session) driverSocketService.disconnect();
@@ -45,15 +57,17 @@ export function AppNavigation() {
     void driverSocketService.connect();
     void registerForPushNotificationsAsync();
 
-    return subscribeNotificationResponses((data) => {
-      if (!navigationRef.isReady() || !data.orderId) return;
-      if (data.type === "CHAT") {
-        navigationRef.navigate("Chat", { orderId: data.orderId });
-        return;
-      }
-      navigationRef.navigate("DriverServiceDetail", { orderId: data.orderId });
+    const unsubscribe = subscribeNotificationResponses(notificationQueue.receive);
+    const realtime = (payload: unknown) => { void presentRealtimeNotification(payload); };
+    driverSocketService.on("notification:new", realtime);
+    const lifecycle = AppState.addEventListener("change", status => {
+      if (status === "active") void registerForPushNotificationsAsync();
     });
-  }, [ready, flow, session]);
+    return () => {
+      unsubscribe(); lifecycle.remove(); notificationQueue.clear();
+      driverSocketService.off("notification:new", realtime);
+    };
+  }, [ready, flow, session?.id, notificationQueue]);
 
   if (!ready)
     return <BootstrapState error={error} reset={reset} retry={retry} />;
@@ -68,6 +82,7 @@ export function AppNavigation() {
     <NavigationContainer
       theme={DefaultTheme}
       ref={navigationRef}
+      onReady={() => notificationQueue.flush()}
       key={session?.id + "-" + flow}
     >
       {/* Con sesión de chofer se sigue y envía su ubicación real, en cualquier pantalla. */}

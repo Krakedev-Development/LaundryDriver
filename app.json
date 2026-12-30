@@ -30,7 +30,7 @@
           "image": "./assets/logo-laundry-lav.png",
           "imageWidth": 160,
           "resizeMode": "contain",
-          "backgroundColor": "#F3F8FD"
+          "backgroundColor": "#0A1F44"
         }
       ],
       [
@@ -49,7 +49,15 @@
         }
       ],
       "expo-font",
-      "expo-notifications",
+      [
+        "expo-notifications",
+        {
+          "color": "#0D3E7C",
+          "defaultChannel": "assignments",
+          "enableRemoteNotifications": true,
+          "enableBackgroundRemoteNotifications": true
+        }
+      ],
       [
         "expo-location",
         {

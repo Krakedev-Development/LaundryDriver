@@ -16,11 +16,21 @@ type Execute = ReturnType<typeof useApp>["execute"];
 
 export function applyDriverProfileStatus(execute: Execute, profile: BackendDriverProfile): void {
   execute((repo) =>
-    repo.syncDriverStatusFromServer(
-      profile.status as OperationalStatus,
-      profile.statusReason ?? null,
-      profile.statusChangedAt ?? null,
-    ),
+    repo.syncDriverProfileFromServer({
+      status: profile.status as OperationalStatus,
+      statusReason: profile.statusReason ?? null,
+      statusChangedAt: profile.statusChangedAt ?? null,
+      vehicle: profile.vehicle,
+      plate: profile.plate,
+      facilityName: profile.facilityName,
+      facilityPhone: profile.facilityPhone,
+      zoneName: profile.zoneName,
+      openingHours: profile.openingHours,
+      completedDeliveriesToday: profile.completedDeliveriesToday,
+      latitude: profile.latitude,
+      longitude: profile.longitude,
+      phone: profile.phone ?? profile.user?.phone,
+    }),
   );
 }
 

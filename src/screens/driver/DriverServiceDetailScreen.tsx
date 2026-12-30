@@ -2,7 +2,7 @@ import { Page } from "../../components/Page";
 import { Empty } from "../../components/ui";
 import { useApp } from "../../store/AppProvider";
 import { visibleOrders } from "../../domain/repository";
-import { pickupStatuses } from "../../domain/models";
+import { orderLabel, pickupStatuses } from "../../domain/models";
 import type { ScreenProps } from "../../navigation/routes";
 import { DriverAction } from "../../features/driver/ui/DriverAction";
 import { ServiceSummary } from "../../features/driver/ui/ServiceSummary";
@@ -24,7 +24,7 @@ export function DriverServiceDetailScreen({
     );
   const pickup = pickupStatuses.includes(order.status);
   return (
-    <Page>
+    <Page headerMeta={orderLabel(order)}>
       <ServiceSummary order={order} pickup={pickup} />
       <ServiceDestination order={order} pickup={pickup} />
       <ServiceGarments order={order} />
